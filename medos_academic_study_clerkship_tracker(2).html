@@ -1,0 +1,3552 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedOS — Academic, Study &amp; Clerkship Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgbase: '#09090b',
+            cardbg: '#121215',
+            cardhover: '#18181c',
+            bordercrisp: '#27272a',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Dark industrial scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    /* Privacy Mode Blur */
+    body.privacy-active .privacy-target {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .privacy-target { transition: filter 0.2s ease; }
+
+    /* Active Sidebar Button */
+    .nav-btn.active {
+      background-color: #18181c;
+      color: #ffffff;
+      border-color: #27272a;
+      box-shadow: inset 3px 0 0 0 #06b6d4;
+    }
+
+    /* Heatmap Color Scale */
+    .hm-0 { background-color: #18181b; border: 1px solid #27272a; }
+    .hm-1 { background-color: #064e3b; border: 1px solid #065f46; }
+    .hm-2 { background-color: #047857; border: 1px solid #059669; }
+    .hm-3 { background-color: #10b981; border: 1px solid #34d399; }
+    .hm-4 { background-color: #34d399; border: 1px solid #6ee7b7; box-shadow: 0 0 8px rgba(52, 211, 153, 0.35); }
+  </style>
+</head>
+<body class="bg-bgbase text-zinc-100 antialiased min-h-screen flex overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SIDEBAR NAVIGATION                                                    -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[#0c0c0e] border-r border-bordercrisp flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-bordercrisp shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+            <i class="fa-solid fa-heart-pulse text-sm"></i>
+          </div>
+          <div>
+            <div class="font-mono font-bold text-sm tracking-tight text-white">MED<span class="text-cyan-400">.OS</span></div>
+            <div class="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">Study &amp; Clerkship</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-zinc-400 hover:text-white p-2 rounded-lg" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="p-3 space-y-1 flex-1">
+        <div class="px-3 pt-2 pb-1 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">Core</div>
+
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <i class="fa-solid fa-grip w-4 text-center text-cyan-400"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button onclick="switchTab('study')" id="nav-study" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-layer-group w-4 text-center text-cyan-400"></i>
+            <span>Study Tracker</span>
+          </span>
+          <span id="nav-badge-study" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">0</span>
+        </button>
+
+        <button onclick="switchTab('learnings')" id="nav-learnings" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-lightbulb w-4 text-center text-emerald-400"></i>
+            <span>Learnings &amp; Pearls</span>
+          </span>
+          <span id="nav-badge-learnings" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">Clinical &amp; Scores</div>
+
+        <button onclick="switchTab('grades')" id="nav-grades" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <i class="fa-solid fa-chart-line w-4 text-center text-cyan-400"></i>
+          <span>Grades &amp; What-If</span>
+        </button>
+
+        <button onclick="switchTab('clerkship')" id="nav-clerkship" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <i class="fa-solid fa-user-doctor w-4 text-center text-amber-400"></i>
+          <span>Clerkship</span>
+        </button>
+
+        <button onclick="switchTab('deadlines')" id="nav-deadlines" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-calendar-day w-4 text-center text-rose-400"></i>
+            <span>Deadlines &amp; Events</span>
+          </span>
+          <span id="nav-badge-deadlines" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">0</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">Automation</div>
+
+        <button onclick="switchTab('sync')" id="nav-sync" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-cardhover border border-transparent transition">
+          <i class="fa-solid fa-cloud-arrow-up w-4 text-center text-zinc-400"></i>
+          <span>Sheets Sync &amp; Email</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-bordercrisp bg-bgbase/60 space-y-2.5 font-mono text-[11px]">
+      <div class="flex items-center justify-between">
+        <span class="text-zinc-500">SHIFT</span>
+        <span id="sidebar-shift-pill" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-semibold">PRE</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-zinc-500">SYNC</span>
+        <span id="sidebar-sync-pill" class="text-emerald-400 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Ready
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SHELL                                                            -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 h-16 bg-bgbase/90 backdrop-blur-md border-b border-bordercrisp px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg bg-cardbg border border-bordercrisp text-zinc-300 hover:text-white" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="truncate">
+          <h1 id="header-title" class="text-base sm:text-lg font-semibold text-white tracking-tight truncate">Dashboard</h1>
+          <p id="header-date" class="font-mono text-[11px] text-zinc-500 hidden sm:block"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button onclick="quickFocusLearning()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-semibold transition">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">Log Pearl</span>
+        </button>
+        <button onclick="togglePrivacyMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cardbg hover:bg-cardhover border border-bordercrisp text-xs font-mono text-zinc-300 transition" title="Blur scores & averages">
+          <i id="privacy-icon" class="fa-solid fa-eye-slash text-amber-400"></i>
+          <span id="privacy-label" class="hidden md:inline">Privacy: OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: DASHBOARD                                                  -->
+      <!-- ================================================================= -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Running Avg</span>
+              <span id="kpi-avg-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">NO DATA</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-avg" class="font-mono text-3xl font-bold text-white privacy-target">--%</span>
+              <span class="font-mono text-xs text-zinc-500">/ 100</span>
+            </div>
+            <div id="kpi-avg-sub" class="mt-3 font-mono text-[11px] text-zinc-500">0 grade subjects</div>
+          </div>
+
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Active Modules</span>
+              <i class="fa-solid fa-layer-group text-cyan-400 text-xs"></i>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-modules-count" class="font-mono text-3xl font-bold text-white">0</span>
+              <span class="font-mono text-xs text-zinc-500">in progress</span>
+            </div>
+            <div id="kpi-trans-summary" class="mt-3 font-mono text-[11px] text-cyan-400">0 transes tracked</div>
+          </div>
+
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Active Rotation</span>
+              <span id="kpi-shift-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">PRE</span>
+            </div>
+            <div id="kpi-rot-name" class="mt-3 text-lg font-bold text-white truncate">No Rotation Set</div>
+            <div id="kpi-rot-meta" class="mt-3 font-mono text-[11px] text-zinc-500 truncate">Add rotation in Clerkship tab</div>
+          </div>
+
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Pending Deadlines</span>
+              <i class="fa-solid fa-calendar-day text-rose-400 text-xs"></i>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-dl-count" class="font-mono text-3xl font-bold text-white">0</span>
+              <span class="font-mono text-xs text-zinc-500">upcoming</span>
+            </div>
+            <div id="kpi-dl-next" class="mt-3 font-mono text-[11px] text-zinc-500 truncate">All clear</div>
+          </div>
+        </div>
+
+        <!-- Exam-Anchored Pacing & Study Triage Banner -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-cyan-400"></i>
+                Exam-Anchored Pacing &amp; Triage
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Coverage (11+d) &rarr; Consolidation (4–10d) &rarr; Final Sprint (0–3d) across active modules.</p>
+            </div>
+            <button onclick="openSmartQueueFromDash()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-semibold transition">
+              <i class="fa-solid fa-bolt mr-1"></i> What Should I Study Next?
+            </button>
+          </div>
+
+          <div id="dash-pacing-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <!-- JS populated -->
+          </div>
+        </div>
+
+        <!-- 16-Week Study Activity Heatmap -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-fire text-emerald-400"></i>
+                16-Week Study Activity Heatmap
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Click any cell to log study hours. Checking off a Trans pass auto-logs +0.5h today.</p>
+            </div>
+            <div class="font-mono text-xs text-zinc-400">
+              16w Total: <span id="hm-total-hrs" class="text-emerald-400 font-bold">0.0 hrs</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pb-2">
+            <div id="heatmap-grid" class="inline-flex gap-1.5 min-w-max"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-bordercrisp font-mono text-[11px] text-zinc-500">
+            <span>Click a day block to log hours</span>
+            <div class="flex items-center gap-1.5">
+              <span>0h</span>
+              <span class="w-3 h-3 rounded-sm hm-0 inline-block"></span>
+              <span class="w-3 h-3 rounded-sm hm-1 inline-block"></span>
+              <span class="w-3 h-3 rounded-sm hm-2 inline-block"></span>
+              <span class="w-3 h-3 rounded-sm hm-3 inline-block"></span>
+              <span class="w-3 h-3 rounded-sm hm-4 inline-block"></span>
+              <span>6h+</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2-Column Widgets -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-rose-400"></i>
+                Upcoming Deadlines
+              </h2>
+              <button onclick="switchTab('deadlines')" class="font-mono text-xs text-cyan-400 hover:underline">Manage &rarr;</button>
+            </div>
+            <div id="dash-deadlines-list" class="space-y-2 flex-1"></div>
+          </div>
+
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-thumbtack text-emerald-400"></i>
+                Unresolved Confusions &amp; Pinned Pearls
+              </h2>
+              <button onclick="switchTab('learnings')" class="font-mono text-xs text-cyan-400 hover:underline">Open Feed &rarr;</button>
+            </div>
+            <div id="dash-learnings-list" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: 4-TIER STUDY TRACKER                                       -->
+      <!-- ================================================================= -->
+      <section id="tab-study" class="tab-section hidden space-y-5">
+
+        <!-- Study Tracker Top Bar -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-mode-browser" onclick="setStudyMode('browser')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/40 transition">
+              <i class="fa-solid fa-folder-tree mr-1"></i> Module Workspace
+            </button>
+            <button id="btn-mode-queue" onclick="setStudyMode('queue')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-bgbase text-zinc-400 border border-bordercrisp hover:text-white transition">
+              <i class="fa-solid fa-bolt mr-1 text-amber-400"></i> Smart Priority Queue
+            </button>
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bgbase border border-bordercrisp cursor-pointer font-mono text-xs text-zinc-300 select-none">
+              <input type="checkbox" id="cumulative-mode-toggle" onchange="toggleCumulativeMode()" class="accent-cyan-500">
+              <span>Cumulative Review Mode</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <button onclick="openModal('addSubjectModal')" class="px-3 py-1.5 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp transition">+ Subject</button>
+            <button onclick="openAddModuleModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold transition">+ Module</button>
+          </div>
+        </div>
+
+        <!-- Master-Detail Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Rail: Subjects & Modules -->
+          <div class="lg:col-span-4 bg-cardbg border border-bordercrisp rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-mono text-xs font-semibold text-zinc-400 uppercase tracking-wider">Subjects &amp; Modules</h2>
+              <span id="study-rail-summary" class="font-mono text-[10px] text-zinc-500">0 active</span>
+            </div>
+            <div id="study-left-rail" class="space-y-3"></div>
+
+            <!-- Archived Modules Collapsible -->
+            <div id="archived-modules-wrapper" class="pt-3 border-t border-bordercrisp hidden">
+              <button onclick="toggleArchivedSection()" class="w-full flex items-center justify-between font-mono text-[11px] text-zinc-500 hover:text-zinc-300">
+                <span><i class="fa-solid fa-box-archive mr-1.5"></i>Archived / Exam Done (<span id="archived-count">0</span>)</span>
+                <i id="archived-chevron" class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+              <div id="archived-modules-list" class="mt-2 space-y-1.5 hidden"></div>
+            </div>
+          </div>
+
+          <!-- Right Main Panel: Module Transes OR Smart Priority Queue -->
+          <div class="lg:col-span-8 space-y-4">
+
+            <!-- Module Browser Pane -->
+            <div id="study-browser-pane" class="space-y-4">
+              <div id="selected-module-header" class="bg-cardbg border border-bordercrisp rounded-xl p-5"></div>
+
+              <!-- Trans Filter Toolbar -->
+              <div id="trans-toolbar" class="hidden bg-cardbg border border-bordercrisp rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                  <input type="text" id="trans-search-input" oninput="renderSelectedModule()" placeholder="Search transes..." class="bg-bgbase border border-bordercrisp rounded-lg px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-cyan-500 focus:outline-none w-44 sm:w-56">
+                  <select id="trans-filter-conf" onchange="renderSelectedModule()" class="bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-300 focus:border-cyan-500 focus:outline-none">
+                    <option value="ALL">All Confidence</option>
+                    <option value="Red">Red (Shaky)</option>
+                    <option value="Amber">Amber (Partial)</option>
+                    <option value="Green">Green (Solid)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <button onclick="openModal('bulkTransModal')" class="px-3 py-1.5 rounded-lg bg-bgbase hover:bg-cardhover text-cyan-400 border border-cyan-500/30 transition">
+                    <i class="fa-solid fa-list-check mr-1"></i>Bulk Add
+                  </button>
+                  <button onclick="openModal('addTransModal')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold transition">
+                    + Add Trans
+                  </button>
+                </div>
+              </div>
+
+              <!-- Trans Cards List -->
+              <div id="module-trans-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Smart Priority Queue Pane -->
+            <div id="study-queue-pane" class="hidden bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-bordercrisp pb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-amber-400"></i>
+                    What Should I Study Next?
+                  </h2>
+                  <p id="queue-subtitle" class="text-xs text-zinc-400 mt-0.5">Ranked by phase urgency, exam proximity, yield, and Red/Amber gaps.</p>
+                </div>
+                <span id="queue-count-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">0 queued</span>
+              </div>
+              <div id="smart-queue-list" class="space-y-2.5"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: LEARNINGS & PEARLS                                         -->
+      <!-- ================================================================= -->
+      <section id="tab-learnings" class="tab-section hidden space-y-6">
+
+        <!-- Composer -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-pen-nib text-emerald-400"></i>
+              Log a Pearl, Confusion, Mistake, or Clinical Note
+            </h2>
+            <span class="font-mono text-[11px] text-zinc-500">Auto-synced with Trans notes</span>
+          </div>
+
+          <form onsubmit="handleAddLearning(event)" class="space-y-3">
+            <textarea id="learning-body" rows="3" required placeholder="Write your pearl, unresolved confusion, mistake, or attending tip..." class="w-full bg-bgbase border border-bordercrisp focus:border-cyan-500 focus:outline-none rounded-lg p-3 text-sm text-zinc-100 placeholder-zinc-500"></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Subject / Rotation</label>
+                <select id="learning-subject" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 focus:border-cyan-500 focus:outline-none"></select>
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Tag</label>
+                <select id="learning-tag" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 focus:border-cyan-500 focus:outline-none">
+                  <option value="Pearl">Pearl</option>
+                  <option value="Confusion">Confusion</option>
+                  <option value="Mistake">Mistake</option>
+                  <option value="Errata">Errata</option>
+                  <option value="Attending Tip">Attending Tip</option>
+                  <option value="Procedure Note">Procedure Note</option>
+                </select>
+              </div>
+              <div>
+                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-bgbase border border-bordercrisp cursor-pointer select-none">
+                  <input type="checkbox" id="learning-pinned" class="accent-emerald-500 w-4 h-4">
+                  <span class="font-mono text-xs text-zinc-300"><i class="fa-solid fa-thumbtack text-emerald-400 mr-1"></i>Pin High-Yield</span>
+                </label>
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-mono font-bold text-xs transition">
+                  <i class="fa-solid fa-paper-plane mr-1"></i>Post Learning
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filters & Export -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-4 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+              <input type="text" id="learning-search" oninput="renderLearningsTab()" placeholder="Search pearls, confusions, trans titles..." class="w-full bg-bgbase border border-bordercrisp rounded-lg pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-cyan-500 focus:outline-none">
+            </div>
+            <div class="md:col-span-3">
+              <select id="learning-filter-subject" onchange="renderLearningsTab()" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-300"></select>
+            </div>
+            <div class="md:col-span-4">
+              <select id="learning-filter-tag" onchange="renderLearningsTab()" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-300">
+                <option value="ALL">All Tags</option>
+                <option value="Pearl">Pearl</option>
+                <option value="Confusion">Confusion</option>
+                <option value="Mistake">Mistake</option>
+                <option value="Errata">Errata</option>
+                <option value="Attending Tip">Attending Tip</option>
+                <option value="Procedure Note">Procedure Note</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-bordercrisp">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <button id="lf-btn-pinned" onclick="toggleLearningQuickFilter('pinned')" class="px-3 py-1.5 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white transition">
+                <i class="fa-solid fa-thumbtack mr-1"></i>Pinned Only
+              </button>
+              <button id="lf-btn-unresolved" onclick="toggleLearningQuickFilter('unresolved')" class="px-3 py-1.5 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white transition">
+                <i class="fa-solid fa-circle-question mr-1"></i>Unresolved Only
+              </button>
+              <span id="learnings-count-label" class="text-[11px] text-zinc-500 ml-1">0 entries</span>
+            </div>
+            <button onclick="exportLearningsMd()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-semibold transition">
+              <i class="fa-solid fa-file-arrow-down mr-1"></i>Export (.md)
+            </button>
+          </div>
+        </div>
+
+        <div id="learnings-feed" class="space-y-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: GRADES & WHAT-IF                                           -->
+      <!-- ================================================================= -->
+      <section id="tab-grades" class="tab-section hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Performance Chart -->
+          <div class="lg:col-span-7 bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                  Subject Performance Trend
+                </h2>
+                <p class="text-xs text-zinc-400">Weighted averages vs. 80% target margin</p>
+              </div>
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <button onclick="openModal('addGradeSubjectModal')" class="px-3 py-1.5 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp">+ Subject</button>
+                <button onclick="openAddScoreModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">+ Score</button>
+              </div>
+            </div>
+            <div class="relative h-60 w-full flex-1">
+              <canvas id="gradesChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- What-If Simulator -->
+          <div class="lg:col-span-5 bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-emerald-400"></i>
+                "What-If" Score Simulator
+              </h2>
+              <p class="text-xs text-zinc-400">Calculate exact score needed on remaining weight.</p>
+            </div>
+            <div class="space-y-3 font-mono text-xs">
+              <div>
+                <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject</label>
+                <select id="whatif-subject" onchange="syncWhatIfDefaults()" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-200"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">Target Grade (%)</label>
+                  <input type="number" id="whatif-target" value="85" min="50" max="100" step="0.5" oninput="computeWhatIf()" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">Remaining Weight (%)</label>
+                  <input type="number" id="whatif-rem" value="40" min="1" max="100" step="1" oninput="computeWhatIf()" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+                </div>
+              </div>
+              <div class="bg-bgbase border border-bordercrisp rounded-lg p-4 text-center space-y-1">
+                <div class="text-[10px] text-zinc-500 uppercase tracking-widest">Required Remaining Score</div>
+                <div id="whatif-output" class="text-3xl font-bold text-emerald-400">--%</div>
+                <div id="whatif-note" class="text-[11px] text-zinc-400 font-sans">Add a subject &amp; score to simulate.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="grades-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: CLERKSHIP                                                  -->
+      <!-- ================================================================= -->
+      <section id="tab-clerkship" class="tab-section hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Rotations Card -->
+          <div class="lg:col-span-7 bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 uppercase">Active Rotation</span>
+                <h2 id="clk-rot-name" class="text-xl font-bold text-white mt-2">No Rotation Added</h2>
+                <p id="clk-rot-meta" class="text-xs text-zinc-400 mt-0.5">Click + Rotation to track your hospital assignments.</p>
+              </div>
+              <button onclick="openModal('addRotationModal')" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-mono text-xs font-bold">+ Rotation</button>
+            </div>
+
+            <div id="clk-rot-details" class="hidden space-y-3">
+              <div class="flex items-center justify-between font-mono text-xs text-zinc-400">
+                <span id="clk-rot-dates"></span>
+                <span id="clk-rot-week" class="text-cyan-400"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-bordercrisp" id="clk-rot-pills"></div>
+            </div>
+          </div>
+
+          <!-- Shift Status & Duty Hours -->
+          <div class="lg:col-span-5 bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-hospital-user text-amber-400"></i>
+                Shift Cycle Status
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Track your Pre / Duty / From hospital schedule.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+              <button onclick="setShiftStatus('PRE')" id="shift-PRE" class="py-3 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white flex flex-col items-center gap-1">
+                <i class="fa-solid fa-sun text-cyan-400"></i>
+                <span class="font-bold">PRE</span>
+              </button>
+              <button onclick="setShiftStatus('DUTY')" id="shift-DUTY" class="py-3 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white flex flex-col items-center gap-1">
+                <i class="fa-solid fa-moon text-amber-400"></i>
+                <span class="font-bold">DUTY</span>
+              </button>
+              <button onclick="setShiftStatus('FROM')" id="shift-FROM" class="py-3 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white flex flex-col items-center gap-1">
+                <i class="fa-solid fa-bed text-emerald-400"></i>
+                <span class="font-bold">FROM</span>
+              </button>
+            </div>
+
+            <div class="bg-bgbase border border-bordercrisp rounded-lg p-3 flex items-center justify-between font-mono text-xs">
+              <span class="text-zinc-400">Weekly Duty Hours</span>
+              <div class="flex items-center gap-2">
+                <span id="clk-duty-hours" class="text-white font-bold">0 / 80h</span>
+                <button onclick="adjustDutyHours(-4)" class="px-2 py-0.5 rounded bg-cardbg hover:bg-cardhover text-zinc-400 border border-bordercrisp">-4h</button>
+                <button onclick="adjustDutyHours(4)" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30">+4h</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Procedure Quota Logbook -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-syringe text-emerald-400"></i>
+                Procedure &amp; Case Quota Logbook
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Add required procedures and tap +1 to log completed cases.</p>
+            </div>
+            <form onsubmit="handleAddProcedure(event)" class="flex flex-wrap items-center gap-2">
+              <input type="text" id="proc-name-input" required placeholder="Procedure (e.g., IV, ABG, NSD)..." class="bg-bgbase border border-bordercrisp rounded-lg px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-cyan-500 focus:outline-none w-48">
+              <input type="number" id="proc-target-input" required min="1" max="200" value="5" class="bg-bgbase border border-bordercrisp rounded-lg px-2 py-1.5 text-xs font-mono text-zinc-100 w-16" title="Target Quota">
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-mono text-xs font-bold">+ Add</button>
+            </form>
+          </div>
+          <div id="procedures-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 6: DEADLINES & EVENTS                                         -->
+      <!-- ================================================================= -->
+      <section id="tab-deadlines" class="tab-section hidden space-y-6">
+
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i class="fa-solid fa-calendar-plus text-rose-400"></i>
+            Add Deadline or Event
+          </h2>
+          <form onsubmit="handleAddDeadline(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-4">
+              <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Title</label>
+              <input type="text" id="dl-title" required placeholder="Exam, OSCE, Case Report, Duty..." class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs text-zinc-100">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Date</label>
+              <input type="date" id="dl-date" required class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-200">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Category</label>
+              <select id="dl-category" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-200">
+                <option value="Exam">Exam</option>
+                <option value="OSCE">OSCE</option>
+                <option value="Submission">Submission</option>
+                <option value="Presentation">Presentation</option>
+                <option value="Duty">Duty</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block font-mono text-[10px] text-zinc-500 uppercase mb-1">Priority</label>
+              <select id="dl-priority" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-xs font-mono text-zinc-200">
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <button type="submit" class="w-full py-2 px-4 rounded-lg bg-rose-500 hover:bg-rose-400 text-zinc-950 font-mono font-bold text-xs">+ Add</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setDeadlineFilter('ALL')" id="dlf-ALL" class="dlf-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-white border border-bordercrisp">All</button>
+              <button onclick="setDeadlineFilter('PENDING')" id="dlf-PENDING" class="dlf-btn px-3 py-1.5 rounded-lg bg-cardbg text-zinc-400 border border-bordercrisp">Pending</button>
+              <button onclick="setDeadlineFilter('DONE')" id="dlf-DONE" class="dlf-btn px-3 py-1.5 rounded-lg bg-cardbg text-zinc-400 border border-bordercrisp">Completed</button>
+            </div>
+            <span id="dl-count-summary" class="text-zinc-500">0 events</span>
+          </div>
+          <div id="deadlines-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 7: SHEETS SYNC & EMAIL                                        -->
+      <!-- ================================================================= -->
+      <section id="tab-sync" class="tab-section hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-table text-emerald-400"></i>
+              Google Sheets Web App Sync
+            </h2>
+            <p class="text-xs text-zinc-400">
+              Paste your deployed Apps Script <code class="font-mono text-cyan-400">/exec</code> URL once. Use <strong>Copy Mobile Link</strong> to open on your phone with the URL permanently saved, or hardcode <code class="font-mono text-cyan-400">DEFAULT_GAS_URL</code> in the script.
+            </p>
+            <div class="flex gap-2 font-mono text-xs">
+              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 focus:border-cyan-500 focus:outline-none">
+              <button onclick="saveGasUrl()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white border border-bordercrisp">Save</button>
+            </div>
+            <div class="flex flex-wrap gap-2 font-mono text-xs">
+              <button onclick="pushToSheets()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Push to Sheets
+              </button>
+              <button onclick="pullFromSheets()" class="px-4 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Pull from Sheets
+              </button>
+              <button onclick="copyDeviceSyncLink()" class="px-4 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-cyan-400 border border-cyan-500/30 font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-link"></i> Copy Mobile Link
+              </button>
+              <button onclick="openEmailDigest()" class="px-4 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-envelope-open-text"></i> Preview Email Digest
+              </button>
+            </div>
+            <div id="sync-status-box" class="bg-bgbase border border-bordercrisp rounded-lg p-3 font-mono text-[11px] text-zinc-400">
+              [READY] Clean workspace initialized. Add a Web App URL above to sync across devices.
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-database text-cyan-400"></i>
+                Local JSON Backup &amp; Restore
+              </h2>
+              <p class="text-xs text-zinc-400 mt-1">Export or restore your full Study Tree, Reflections, Grades, Clerkship &amp; Deadlines snapshot.</p>
+            </div>
+            <div class="space-y-2 font-mono text-xs">
+              <button onclick="exportJson()" class="w-full py-2.5 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download text-cyan-400"></i> Export Full Backup (.json)
+              </button>
+              <button onclick="document.getElementById('import-json-input').click()" class="w-full py-2.5 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp flex items-center justify-center gap-2">
+                <i class="fa-solid fa-upload text-emerald-400"></i> Import Backup (.json)
+              </button>
+              <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJson(event)">
+            </div>
+            <div class="pt-2 border-t border-bordercrisp flex items-center justify-between font-mono text-[11px]">
+              <span class="text-zinc-500">Wipe all stored data:</span>
+              <button id="reset-demo-btn" onclick="handleResetDemo()" class="text-rose-400 hover:underline">Clear All Data</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Apps Script Code Box (populated safely via textContent) -->
+        <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-code text-cyan-400"></i>
+                Google Apps Script (Code.gs) — Cloud Sync + Styled HTML Daily Digest
+              </h2>
+              <p class="text-xs text-zinc-400">Creates <code>StudySubjects</code>, <code>Transes</code>, <code>Learnings</code>, <code>Grades</code>, <code>Clerkship</code>, <code>Deadlines</code>, and <code>Meta</code> tabs and emails a clean morning briefing.</p>
+            </div>
+            <button onclick="copyGasCode()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Code.gs
+            </button>
+          </div>
+          <pre id="gas-code-block" class="bg-bgbase border border-bordercrisp rounded-lg p-4 font-mono text-[11px] text-zinc-300 overflow-x-auto max-h-80 leading-relaxed whitespace-pre"></pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: TRANS DETAIL, CHECKLIST, LINKS & REFLECTIONS       -->
+  <!-- ===================================================================== -->
+  <div id="transDrawerBackdrop" onclick="closeTransDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden"></div>
+  <aside id="transDrawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-xl bg-[#0e0e11] border-l border-bordercrisp shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col">
+    <div class="px-5 py-4 border-b border-bordercrisp flex items-center justify-between gap-3 bg-[#0c0c0e]">
+      <div class="min-w-0">
+        <div id="drawer-breadcrumb" class="font-mono text-[10px] text-cyan-400 uppercase tracking-wider truncate"></div>
+        <h3 id="drawer-title" class="text-base font-bold text-white truncate mt-0.5">Trans Details</h3>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="deleteCurrentTrans()" class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10" title="Delete Trans">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+        <button onclick="closeTransDrawer()" class="p-2 rounded-lg text-zinc-400 hover:text-white bg-cardbg border border-bordercrisp">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-6"></div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- Add Study Subject Modal -->
+  <div id="addSubjectModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Add Study Subject</h3>
+        <button onclick="closeModal('addSubjectModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddStudySubject(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject Name</label>
+          <input type="text" id="new-sub-name" required placeholder="e.g., Internal Medicine, Pharmacology" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addSubjectModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Module Modal -->
+  <div id="addModuleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Add Module</h3>
+        <button onclick="closeModal('addModuleModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddModule(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject</label>
+          <select id="new-mod-subject" required class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Module Name</label>
+          <input type="text" id="new-mod-name" required placeholder="e.g., Cardiology, Nephrology" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Module Exam Date</label>
+          <input type="date" id="new-mod-examdate" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addModuleModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Add Module</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Single Trans Modal -->
+  <div id="addTransModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Add Trans</h3>
+        <button onclick="closeModal('addTransModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddTrans(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Trans Title</label>
+          <input type="text" id="new-trans-title" required placeholder="e.g., 01 - Heart Failure &amp; Diuretics" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Exam Tag</label>
+            <input type="text" id="new-trans-examtag" value="Shift 1" placeholder="Shift 1 / Midterms" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Yield</label>
+            <select id="new-trans-yield" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-[11px] text-zinc-500 font-sans">Auto-populates 4 passes: 1st Pass, Active Recall, Samplex / Practice Qs, Final Review.</p>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addTransModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold">Add Trans</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Add Transes Modal -->
+  <div id="bulkTransModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Bulk Add Transes</h3>
+        <button onclick="closeModal('bulkTransModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleBulkAddTrans(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Paste Lecture / Trans Titles (one per line)</label>
+          <textarea id="bulk-trans-lines" rows="6" required placeholder="01 - ECG Basics&#10;02 - Acute Coronary Syndrome&#10;03 - Arrhythmias&#10;04 - Valvular Heart Disease" class="w-full bg-bgbase border border-bordercrisp rounded-lg p-3 text-white font-sans text-xs"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Exam Tag</label>
+            <input type="text" id="bulk-trans-examtag" value="Shift 1" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Default Yield</label>
+            <select id="bulk-trans-yield" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('bulkTransModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Generate All</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Heatmap Log Hours Modal -->
+  <div id="heatmapModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Log Study Hours</h3>
+        <button onclick="closeModal('heatmapModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveHeatmapHours(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Date</label>
+          <input type="text" id="hm-modal-date" readonly class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-cyan-400">
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Hours (0–16)</label>
+          <input type="number" id="hm-modal-hours" min="0" max="16" step="0.5" required class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('heatmapModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Grade Subject Modal -->
+  <div id="addGradeSubjectModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Add Grade Subject</h3>
+        <button onclick="closeModal('addGradeSubjectModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddGradeSubject(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject / Rotation Name</label>
+          <input type="text" id="new-gsub-name" required placeholder="e.g., Internal Medicine" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addGradeSubjectModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Grade Score Modal -->
+  <div id="addScoreModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Record Grade Component</h3>
+        <button onclick="closeModal('addScoreModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddScore(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject</label>
+          <select id="score-subject-select" required class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Assessment Label</label>
+          <input type="text" id="score-label-input" required placeholder="e.g., Shift 1 Exam, OSCE" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Score (%)</label>
+            <input type="number" id="score-val-input" required min="0" max="100" step="0.1" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Weight (%)</label>
+            <input type="number" id="score-weight-input" required min="1" max="100" step="1" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addScoreModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Save Score</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Rotation Modal -->
+  <div id="addRotationModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-bordercrisp pb-3">
+        <h3 class="text-sm font-semibold text-white font-mono">Add Clerkship Rotation</h3>
+        <button onclick="closeModal('addRotationModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddRotation(event)" class="space-y-3 font-mono text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Department / Rotation</label>
+          <input type="text" id="rot-name-input" required placeholder="e.g., Internal Medicine" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Hospital / Ward &amp; Preceptor</label>
+          <input type="text" id="rot-meta-input" placeholder="e.g., General Hospital Ward 3A" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Dates</label>
+            <input type="text" id="rot-dates-input" placeholder="e.g., Dec 1 – Jan 31" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Week / Status</label>
+            <input type="text" id="rot-week-input" placeholder="e.g., Week 1 of 8" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addRotationModal')" class="flex-1 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-400">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold">Add Rotation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Email Digest Preview Modal -->
+  <div id="emailDigestModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3.5 bg-[#0c0c0e] border-b border-bordercrisp flex items-center justify-between">
+        <div class="flex items-center gap-2 font-mono text-xs text-cyan-400">
+          <i class="fa-solid fa-envelope-open-text"></i>
+          <span>MED.OS DAILY EMAIL BRIEFING PREVIEW</span>
+        </div>
+        <button onclick="closeModal('emailDigestModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="email-digest-body" class="p-5 overflow-y-auto bg-bgbase"></div>
+      <div class="px-5 py-3 bg-[#0c0c0e] border-t border-bordercrisp flex items-center justify-between font-mono text-[11px] text-zinc-500">
+        <span>Matches HTML email sent by Code.gs sendDailyDigest()</span>
+        <button onclick="closeModal('emailDigestModal')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'medos_academic_study_tracker_v3';
+    const GAS_URL_PERSIST_KEY = 'medos_persistent_gas_url_v1';
+    // Optional: Paste your deployed Google Apps Script /exec URL between the quotes so ANY fresh device connects permanently:
+    const DEFAULT_GAS_URL = '';
+
+    const DEFAULT_PASS_TEMPLATES = ['1st Pass', 'Active Recall', 'Samplex / Practice Qs', 'Final Review'];
+    const PASS_SHORT_LABELS = ['1st', 'Recall', 'Samplex', 'Final'];
+
+    /* --------------------------------------------------------------------- */
+    /* GOOGLE APPS SCRIPT TEMPLATE (Injected safely via textContent)         */
+    /* --------------------------------------------------------------------- */
+    const GAS_CODE_TEMPLATE = [
+      "const TABS = ['StudySubjects', 'Transes', 'Learnings', 'Grades', 'Clerkship', 'Deadlines', 'Meta'];",
+      "",
+      "function doGet() {",
+      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+      "  TABS.forEach(t => { if (!ss.getSheetByName(t)) ss.insertSheet(t); });",
+      "  const data = {};",
+      "  TABS.forEach(t => { data[t] = readSheet(ss.getSheetByName(t)); });",
+      "  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data }))",
+      "    .setMimeType(ContentService.MimeType.JSON);",
+      "}",
+      "",
+      "function doPost(e) {",
+      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+      "  TABS.forEach(t => { if (!ss.getSheetByName(t)) ss.insertSheet(t); });",
+      "  const body = JSON.parse(e.postData.contents);",
+      "  TABS.forEach(t => { if (Array.isArray(body[t])) writeSheet(ss.getSheetByName(t), body[t]); });",
+      "  return ContentService.createTextOutput(JSON.stringify({ status: 'synced', at: new Date().toISOString() }))",
+      "    .setMimeType(ContentService.MimeType.JSON);",
+      "}",
+      "",
+      "function sendDailyDigest() {",
+      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+      "  const email = Session.getActiveUser().getEmail();",
+      "  const tz = Session.getScriptTimeZone();",
+      "  const todayStr = Utilities.formatDate(new Date(), tz, 'EEEE, MMM d, yyyy');",
+      "",
+      "  const subjects = readSheet(ss.getSheetByName('StudySubjects')).filter(s => String(s.archived) !== 'true');",
+      "  const transes = readSheet(ss.getSheetByName('Transes'));",
+      "  const learnings = readSheet(ss.getSheetByName('Learnings'));",
+      "  const deadlines = readSheet(ss.getSheetByName('Deadlines')).filter(d => String(d.done) !== 'true');",
+      "",
+      "  const activeModKeys = new Set(subjects.map(s => s.subject + '||' + s.module));",
+      "  const activeTranses = transes.filter(t => activeModKeys.has(t.subject + '||' + t.module));",
+      "  const weakTranses = activeTranses.filter(t => t.confidence === 'Red' || t.confidence === 'Amber').slice(0, 6);",
+      "  const confusions = learnings.filter(l => l.tag === 'Confusion' && String(l.resolved) !== 'true');",
+      "  const pinned = learnings.filter(l => String(l.pinned) === 'true').slice(0, 4);",
+      "",
+      "  let pacingHtml = subjects.map(s => {",
+      "    const days = s.examDate ? Math.ceil((new Date(s.examDate + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000) : null;",
+      "    const modTranses = transes.filter(t => t.subject === s.subject && t.module === s.module);",
+      "    const untouched = modTranses.filter(t => Number(t.pct || 0) === 0).length;",
+      "    const phase = days === null ? 'UNSCHEDULED' : days <= 3 ? 'FINAL SPRINT' : days <= 10 ? 'CONSOLIDATION' : 'COVERAGE';",
+      "    const badgeColor = days !== null && days <= 3 ? '#f43f5e' : days !== null && days <= 10 ? '#f59e0b' : '#06b6d4';",
+      "    const burn = days && days > 0 ? (untouched / days).toFixed(2) + ' transes/day' : untouched + ' untouched';",
+      "    return '<tr><td style=\"padding:10px 12px;border-bottom:1px solid #e4e4e7;\">' +",
+      "      '<div style=\"font-weight:600;color:#18181b;font-size:13px;\">' + esc(s.subject) + ' — ' + esc(s.module) + '</div>' +",
+      "      '<div style=\"font-size:11px;color:#71717a;margin-top:2px;\">Exam: ' + esc(s.examDate || 'TBD') + ' • ' + burn + '</div></td>' +",
+      "      '<td style=\"padding:10px 12px;border-bottom:1px solid #e4e4e7;text-align:right;\">' +",
+      "      '<span style=\"display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;color:#fff;background:' + badgeColor + ';\">' + phase + '</span></td></tr>';",
+      "  }).join('');",
+      "  if (!pacingHtml) pacingHtml = '<tr><td style=\"padding:12px;color:#71717a;font-size:12px;\">No active modules logged yet.</td></tr>';",
+      "",
+      "  let queueHtml = weakTranses.map(t => {",
+      "    const col = t.confidence === 'Red' ? '#e11d48' : '#d97706';",
+      "    return '<tr><td style=\"padding:8px 12px;border-bottom:1px solid #f4f4f5;font-size:12px;color:#18181b;\">' +",
+      "      '<strong>' + esc(t.title) + '</strong><br><span style=\"color:#71717a;font-size:11px;\">' + esc(t.subject) + ' &rsaquo; ' + esc(t.module) + ' • ' + esc(t.yield || 'Medium') + ' Yield</span></td>' +",
+      "      '<td style=\"padding:8px 12px;border-bottom:1px solid #f4f4f5;text-align:right;font-family:monospace;font-size:12px;\">' +",
+      "      '<span style=\"color:' + col + ';font-weight:700;\">' + esc(t.confidence) + '</span> (' + (t.pct || 0) + '%)</td></tr>';",
+      "  }).join('');",
+      "  if (!queueHtml) queueHtml = '<tr><td style=\"padding:12px;color:#71717a;font-size:12px;\">No Red or Amber transes queued.</td></tr>';",
+      "",
+      "  let dlHtml = deadlines.slice(0, 5).map(d =>",
+      "    '<li style=\"margin-bottom:6px;font-size:12px;color:#27272a;\"><strong style=\"color:#09090b;\">[' + esc(d.category) + ']</strong> ' + esc(d.title) + ' — <span style=\"color:#e11d48;font-weight:600;\">Due ' + esc(d.date) + '</span></li>'",
+      "  ).join('');",
+      "  if (!dlHtml) dlHtml = '<li style=\"font-size:12px;color:#71717a;\">No pending deadlines.</li>';",
+      "",
+      "  let pearlsHtml = [].concat(confusions.slice(0, 3), pinned).slice(0, 5).map(l => {",
+      "    const isConf = l.tag === 'Confusion';",
+      "    return '<div style=\"background:#f8fafc;border-left:3px solid ' + (isConf ? '#f59e0b' : '#10b981') + ';padding:10px 12px;margin-bottom:8px;border-radius:4px;\">' +",
+      "      '<div style=\"font-size:10px;font-weight:700;text-transform:uppercase;color:' + (isConf ? '#b45309' : '#047857') + ';\">' + esc(l.tag) + ' • ' + esc(l.subject) + (l.breadcrumb ? ' (' + esc(l.breadcrumb) + ')' : '') + '</div>' +",
+      "      '<div style=\"font-size:12px;color:#18181b;margin-top:4px;line-height:1.45;\">' + esc(l.body) + '</div></div>';",
+      "  }).join('');",
+      "  if (!pearlsHtml) pearlsHtml = '<p style=\"font-size:12px;color:#71717a;\">No unresolved confusions or pinned pearls.</p>';",
+      "",
+      "  const htmlBody =",
+      "    '<div style=\"font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#f4f4f5;padding:24px 12px;\">' +",
+      "      '<div style=\"max-width:620px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7;\">' +",
+      "        '<div style=\"background:#09090b;padding:20px 24px;color:#ffffff;\">' +",
+      "          '<div style=\"font-family:monospace;font-size:11px;color:#22d3ee;letter-spacing:1px;text-transform:uppercase;\">MED.OS // DAILY CLINICAL &amp; STUDY BRIEFING</div>' +",
+      "          '<h1 style=\"margin:6px 0 0;font-size:20px;font-weight:700;\">Morning Action Plan</h1>' +",
+      "          '<div style=\"font-size:12px;color:#a1a1aa;margin-top:4px;\">' + todayStr + '</div>' +",
+      "        '</div>' +",
+      "        '<div style=\"padding:20px 24px;\">' +",
+      "          '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-bottom:20px;background:#fafafa;border:1px solid #e4e4e7;border-radius:8px;\"><tr>' +",
+      "            '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Active Modules</div><div style=\"font-size:18px;font-weight:700;color:#09090b;margin-top:2px;\">' + subjects.length + '</div></td>' +",
+      "            '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Focus Transes</div><div style=\"font-size:18px;font-weight:700;color:#d97706;margin-top:2px;\">' + weakTranses.length + '</div></td>' +",
+      "            '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Confusions</div><div style=\"font-size:18px;font-weight:700;color:#e11d48;margin-top:2px;\">' + confusions.length + '</div></td>' +",
+      "            '<td style=\"padding:12px;text-align:center;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Deadlines</div><div style=\"font-size:18px;font-weight:700;color:#0284c7;margin-top:2px;\">' + deadlines.length + '</div></td>' +",
+      "          '</tr></table>' +",
+      "          '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#0284c7;margin:0 0 8px;\">1. Exam-Anchored Pacing</h2>' +",
+      "          '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e4e4e7;border-radius:8px;margin-bottom:20px;\">' + pacingHtml + '</table>' +",
+      "          '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#d97706;margin:0 0 8px;\">2. Priority Review Queue (Red / Amber)</h2>' +",
+      "          '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e4e4e7;border-radius:8px;margin-bottom:20px;\">' + queueHtml + '</table>' +",
+      "          '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#e11d48;margin:0 0 8px;\">3. Upcoming Deadlines &amp; Events</h2>' +",
+      "          '<ul style=\"margin:0 0 20px;padding-left:18px;\">' + dlHtml + '</ul>' +",
+      "          '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#059669;margin:0 0 8px;\">4. Unresolved Confusions &amp; High-Yield Pearls</h2>' +",
+      "          pearlsHtml +",
+      "        '</div>' +",
+      "        '<div style=\"background:#fafafa;border-top:1px solid #e4e4e7;padding:12px 24px;font-size:11px;color:#71717a;text-align:center;\">Generated automatically by MedOS • Synced with Google Sheets</div>' +",
+      "      '</div>' +",
+      "    '</div>';",
+      "",
+      "  MailApp.sendEmail({",
+      "    to: email,",
+      "    subject: 'MedOS Daily Briefing — ' + todayStr + ' (' + deadlines.length + ' Deadlines · ' + confusions.length + ' Confusions)',",
+      "    htmlBody: htmlBody,",
+      "    body: 'MedOS Daily Briefing (' + todayStr + '): ' + subjects.length + ' active modules, ' + weakTranses.length + ' focus transes, ' + deadlines.length + ' deadlines, ' + confusions.length + ' unresolved confusions.'",
+      "  });",
+      "}",
+      "",
+      "function esc(v) {",
+      "  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');",
+      "}",
+      "",
+      "function readSheet(sh) {",
+      "  if (!sh) return [];",
+      "  const v = sh.getDataRange().getValues();",
+      "  if (v.length <= 1) return [];",
+      "  const h = v[0];",
+      "  return v.slice(1).map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i]); return o; });",
+      "}",
+      "",
+      "function writeSheet(sh, rows) {",
+      "  sh.clear();",
+      "  if (!rows || !rows.length) return;",
+      "  const h = Object.keys(rows[0]);",
+      "  sh.appendRow(h);",
+      "  rows.forEach(r => sh.appendRow(h.map(k => (typeof r[k] === 'object' && r[k] !== null) ? JSON.stringify(r[k]) : r[k])));",
+      "}"
+    ].join("\n");
+
+    /* --------------------------------------------------------------------- */
+    /* CLEAN DEFAULT STATE (ZERO PRE-POPULATED DATA)                         */
+    /* --------------------------------------------------------------------- */
+    function getDefaultState() {
+      const heatmap = {};
+      for (let i = 0; i < 112; i++) heatmap[offsetISO(-i)] = 0;
+      return {
+        privacyMode: false,
+        gasUrl: '',
+        shiftStatus: 'PRE',
+        weeklyDutyHours: 0,
+        activeRotationId: '',
+        studySubjects: [],
+        learnings: [],
+        gradeSubjects: [],
+        rotations: [],
+        procedures: [],
+        deadlines: [],
+        heatmap: heatmap
+      };
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* RUNTIME VARIABLES & HELPERS                                           */
+    /* --------------------------------------------------------------------- */
+    let state = null;
+    let selectedSubjectId = '';
+    let selectedModuleId = '';
+    let activeDrawerContext = null; // { subId, modId, transId }
+    let studyMode = 'browser';      // 'browser' | 'queue'
+    let cumulativeMode = false;
+    let learningQuickFilter = { pinned: false, unresolved: false };
+    let openFollowUpId = null;
+    let deadlineFilter = 'ALL';
+    let gradesChartInstance = null;
+    let resetConfirmPending = false;
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function offsetISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return formatDateISO(d);
+    }
+
+    function formatTimestamp() {
+      const n = new Date();
+      return `${formatDateISO(n)} ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = type === 'success' ? 'border-emerald-500/50 text-emerald-300'
+                  : type === 'error'   ? 'border-rose-500/50 text-rose-300'
+                  : 'border-cyan-500/50 text-cyan-300';
+      const icon = type === 'success' ? 'fa-circle-check text-emerald-400'
+                 : type === 'error'   ? 'fa-triangle-exclamation text-rose-400'
+                 : 'fa-circle-info text-cyan-400';
+      el.className = `pointer-events-auto bg-cardbg border ${style} px-4 py-2.5 rounded-lg shadow-2xl font-mono text-xs flex items-center gap-2.5 transition-opacity`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3000);
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* PERSISTENCE & CROSS-DEVICE SHEETS URL RESOLUTION                      */
+    /* --------------------------------------------------------------------- */
+    function resolvePersistentGasUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = (params.get('gasUrl') || params.get('sheets') || '').trim();
+      if (urlParam) {
+        try { localStorage.setItem(GAS_URL_PERSIST_KEY, urlParam); } catch (e) {}
+        try { window.history.replaceState({}, document.title, window.location.pathname + window.location.hash); } catch (e) {}
+        return urlParam;
+      }
+      let stored = '';
+      try { stored = localStorage.getItem(GAS_URL_PERSIST_KEY) || ''; } catch (e) {}
+      return (stored || DEFAULT_GAS_URL || '').trim();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state.gasUrl) localStorage.setItem(GAS_URL_PERSIST_KEY, state.gasUrl);
+      } catch (e) {}
+    }
+
+    function loadState() {
+      const savedGasUrl = resolvePersistentGasUrl();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : getDefaultState();
+      } catch (e) {
+        state = getDefaultState();
+      }
+      if (!state || typeof state !== 'object') state = getDefaultState();
+      state.studySubjects = Array.isArray(state.studySubjects) ? state.studySubjects : [];
+      state.learnings = Array.isArray(state.learnings) ? state.learnings : [];
+      state.gradeSubjects = Array.isArray(state.gradeSubjects) ? state.gradeSubjects : [];
+      state.rotations = Array.isArray(state.rotations) ? state.rotations : [];
+      state.procedures = Array.isArray(state.procedures) ? state.procedures : [];
+      state.deadlines = Array.isArray(state.deadlines) ? state.deadlines : [];
+
+      if (savedGasUrl && !state.gasUrl) {
+        state.gasUrl = savedGasUrl;
+      } else if (state.gasUrl) {
+        try { localStorage.setItem(GAS_URL_PERSIST_KEY, state.gasUrl); } catch (e) {}
+      }
+
+      if (!state.heatmap || typeof state.heatmap !== 'object') {
+        state.heatmap = {};
+        for (let i = 0; i < 112; i++) state.heatmap[offsetISO(-i)] = 0;
+      }
+
+      const firstActive = getAllModules().find(m => !m.mod.archived);
+      if (firstActive) {
+        selectedSubjectId = firstActive.sub.id;
+        selectedModuleId = firstActive.mod.id;
+      } else {
+        selectedSubjectId = state.studySubjects[0]?.id || '';
+        selectedModuleId = state.studySubjects[0]?.modules?.[0]?.id || '';
+      }
+
+      if (!state.activeRotationId && state.rotations.length) {
+        state.activeRotationId = state.rotations[0].id;
+      }
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* NAVIGATION, MODALS & PRIVACY                                          */
+    /* --------------------------------------------------------------------- */
+    const TAB_TITLES = {
+      dashboard: 'Dashboard',
+      study: '4-Tier Study Tracker',
+      learnings: 'Learnings & Pearls',
+      grades: 'Grades & What-If Simulator',
+      clerkship: 'Clerkship Operations',
+      deadlines: 'Deadlines & Events',
+      sync: 'Sheets Sync & Email Briefing'
+    };
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById(`tab-${id}`);
+      const btn = document.getElementById(`nav-${id}`);
+      if (sec) sec.classList.remove('hidden');
+      if (btn) btn.classList.add('active');
+      document.getElementById('header-title').textContent = TAB_TITLES[id] || 'MedOS';
+      toggleMobileSidebar(false);
+      if (id === 'grades') renderGradesChart();
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      sb.classList.toggle('-translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add('hidden');
+    }
+
+    function togglePrivacyMode() {
+      state.privacyMode = !state.privacyMode;
+      saveState();
+      applyPrivacyMode();
+    }
+
+    function applyPrivacyMode() {
+      document.body.classList.toggle('privacy-active', Boolean(state.privacyMode));
+      document.getElementById('privacy-icon').className = state.privacyMode
+        ? 'fa-solid fa-eye text-cyan-400'
+        : 'fa-solid fa-eye-slash text-amber-400';
+      document.getElementById('privacy-label').textContent = state.privacyMode ? 'Privacy: ON' : 'Privacy: OFF';
+    }
+
+    function quickFocusLearning() {
+      switchTab('learnings');
+      setTimeout(() => document.getElementById('learning-body')?.focus(), 60);
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* EXAM-ANCHORED PACING & METRICS HELPERS                                */
+    /* --------------------------------------------------------------------- */
+    function getAllModules() {
+      const list = [];
+      state.studySubjects.forEach(sub => {
+        (sub.modules || []).forEach(mod => list.push({ sub, mod }));
+      });
+      return list;
+    }
+
+    function getTransPct(trans) {
+      const cl = trans.checklist || [];
+      if (!cl.length) return 0;
+      const done = cl.filter(i => i.done).length;
+      return Math.round((done / cl.length) * 100);
+    }
+
+    function getDaysLeft(dateStr) {
+      if (!dateStr) return 9999;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      if (isNaN(target.getTime())) return 9999;
+      return Math.round((target - today) / 86400000);
+    }
+
+    function getModuleMetrics(mod) {
+      const transes = mod.transes || [];
+      const total = transes.length;
+      const avgPct = total ? Math.round(transes.reduce((a, t) => a + getTransPct(t), 0) / total) : 0;
+      const red = transes.filter(t => t.confidence === 'Red').length;
+      const amber = transes.filter(t => t.confidence === 'Amber').length;
+      const green = transes.filter(t => t.confidence === 'Green').length;
+      const untouched = transes.filter(t => getTransPct(t) === 0).length;
+      const greenPct = total ? Math.round((green / total) * 100) : 0;
+      const readinessPct = total ? Math.round((avgPct * 0.6) + (greenPct * 0.4)) : 0;
+      const daysLeft = getDaysLeft(mod.examDate);
+
+      let phase;
+      if (mod.archived) {
+        phase = { code: 'ARCHIVED', label: 'EXAM DONE', cls: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
+      } else if (!mod.examDate || daysLeft === 9999) {
+        phase = { code: 'OPEN', label: 'NO EXAM DATE', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
+      } else if (daysLeft < 0) {
+        phase = { code: 'PAST', label: `${Math.abs(daysLeft)}d PAST EXAM`, cls: 'bg-rose-500/20 text-rose-400 border-rose-500/40' };
+      } else if (daysLeft <= 3) {
+        phase = { code: 'SPRINT', label: `FINAL SPRINT · ${daysLeft}d`, cls: 'bg-rose-500/15 text-rose-400 border-rose-500/40' };
+      } else if (daysLeft <= 10) {
+        phase = { code: 'CONSOLIDATION', label: `CONSOLIDATION · ${daysLeft}d`, cls: 'bg-amber-500/15 text-amber-400 border-amber-500/40' };
+      } else {
+        phase = { code: 'COVERAGE', label: `COVERAGE · ${daysLeft}d`, cls: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40' };
+      }
+
+      let burnRateText = `${untouched} untouched`;
+      if (mod.examDate && daysLeft > 0 && daysLeft < 9999) {
+        burnRateText = untouched > 0
+          ? `${untouched} untouched (${(untouched / daysLeft).toFixed(2)}/day)`
+          : 'All transes started';
+      } else if (mod.examDate && daysLeft === 0) {
+        burnRateText = `Exam Today · ${untouched} untouched`;
+      }
+
+      return { total, avgPct, red, amber, green, untouched, readinessPct, daysLeft, phase, burnRateText };
+    }
+
+    function getSmartQueue() {
+      const items = [];
+      const modules = getAllModules();
+      modules.forEach(({ sub, mod }) => {
+        if (mod.archived && !cumulativeMode) return;
+        const m = getModuleMetrics(mod);
+        (mod.transes || []).forEach(trans => {
+          const pct = getTransPct(trans);
+          if (mod.archived && trans.confidence === 'Green') return;
+          if (!mod.archived && trans.confidence === 'Green' && pct === 100) return;
+
+          let score = 0;
+          if (m.phase.code === 'SPRINT') {
+            score += 60;
+            if (trans.yield === 'High') score += 30;
+            if (trans.confidence === 'Red') score += 25;
+            else if (trans.confidence === 'Amber') score += 15;
+          } else if (m.phase.code === 'CONSOLIDATION') {
+            score += 40;
+            if (trans.confidence === 'Red') score += 35;
+            else if (trans.confidence === 'Amber') score += 20;
+            if (pct < 75) score += 15;
+          } else if (m.phase.code === 'COVERAGE') {
+            score += 20;
+            if (pct === 0) score += 35;
+            if (trans.confidence === 'Red') score += 20;
+          } else if (mod.archived) {
+            score += 15;
+            if (trans.confidence === 'Red') score += 25;
+          }
+
+          if (trans.yield === 'High') score += 12;
+          else if (trans.yield === 'Medium') score += 6;
+          if (m.daysLeft >= 0 && m.daysLeft <= 28) score += Math.max(0, 28 - m.daysLeft);
+
+          let reason = m.phase.code === 'SPRINT' ? 'Final Sprint'
+                     : m.phase.code === 'CONSOLIDATION' ? 'Consolidation'
+                     : mod.archived ? 'Cumulative Review'
+                     : pct === 0 ? 'Needs 1st Pass' : 'Active Review';
+
+          items.push({ sub, mod, trans, score, reason, phase: m.phase });
+        });
+      });
+
+      return items.sort((a, b) => b.score - a.score);
+    }
+
+    function getCountdownBadge(dateStr) {
+      const diff = getDaysLeft(dateStr);
+      if (diff === 9999) return { label: 'NO DATE', cls: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
+      if (diff < 0) return { label: `${Math.abs(diff)}d OVERDUE`, cls: 'bg-rose-500/20 text-rose-400 border-rose-500/40' };
+      if (diff === 0) return { label: 'TODAY', cls: 'bg-amber-500/20 text-amber-400 border-amber-500/40' };
+      if (diff <= 3) return { label: `${diff}d LEFT`, cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+      if (diff <= 7) return { label: `${diff}d LEFT`, cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' };
+      return { label: `${diff}d LEFT`, cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
+    }
+
+    function computeSubjectGrade(gSub) {
+      const items = gSub.items || [];
+      const totalWeight = items.reduce((a, i) => a + Number(i.weight || 0), 0);
+      const earned = items.reduce((a, i) => a + (Number(i.score || 0) * Number(i.weight || 0) / 100), 0);
+      const avg = totalWeight > 0 ? (earned / totalWeight) * 100 : 0;
+      return { totalWeight, earned, avg };
+    }
+
+    function computeOverallAvg() {
+      const valid = state.gradeSubjects.map(computeSubjectGrade).filter(x => x.totalWeight > 0);
+      if (!valid.length) return 0;
+      return valid.reduce((a, x) => a + x.avg, 0) / valid.length;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 1: DASHBOARD                                                  */
+    /* --------------------------------------------------------------------- */
+    function renderDashboard() {
+      const validGrades = state.gradeSubjects.map(computeSubjectGrade).filter(x => x.totalWeight > 0);
+      const avg = computeOverallAvg();
+      document.getElementById('kpi-avg').textContent = validGrades.length ? `${avg.toFixed(1)}%` : '--%';
+      document.getElementById('kpi-avg-sub').textContent = `${state.gradeSubjects.length} grade subject(s)`;
+
+      const avgBadge = document.getElementById('kpi-avg-badge');
+      if (!validGrades.length) {
+        avgBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700';
+        avgBadge.textContent = 'NO DATA';
+      } else if (avg >= 85) {
+        avgBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        avgBadge.textContent = 'SAFE';
+      } else if (avg >= 78) {
+        avgBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30';
+        avgBadge.textContent = 'BORDERLINE';
+      } else {
+        avgBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        avgBadge.textContent = 'AT-RISK';
+      }
+
+      // Active Modules & Transes
+      const activeModules = getAllModules().filter(x => !x.mod.archived);
+      const totalTranses = activeModules.reduce((acc, x) => acc + (x.mod.transes?.length || 0), 0);
+      document.getElementById('kpi-modules-count').textContent = activeModules.length;
+      document.getElementById('kpi-trans-summary').textContent = `${totalTranses} active trans(es)`;
+      document.getElementById('nav-badge-study').textContent = totalTranses;
+
+      // Active Rotation & Shift
+      const activeRot = state.rotations.find(r => r.id === state.activeRotationId) || state.rotations[0];
+      document.getElementById('kpi-rot-name').textContent = activeRot ? activeRot.name : 'No Rotation Set';
+      document.getElementById('kpi-rot-meta').textContent = activeRot ? (activeRot.meta || activeRot.week || 'Active rotation') : 'Add rotation in Clerkship tab';
+
+      const shiftMap = {
+        PRE: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        DUTY: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        FROM: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+      };
+      const shiftCls = shiftMap[state.shiftStatus] || shiftMap.PRE;
+      document.getElementById('kpi-shift-badge').className = `font-mono text-[10px] px-2 py-0.5 rounded border ${shiftCls}`;
+      document.getElementById('kpi-shift-badge').textContent = state.shiftStatus;
+      document.getElementById('sidebar-shift-pill').className = `px-2 py-0.5 rounded border font-semibold ${shiftCls}`;
+      document.getElementById('sidebar-shift-pill').textContent = state.shiftStatus;
+
+      // Deadlines KPI
+      const pendingDls = state.deadlines.filter(d => !d.done).sort((a, b) => new Date(a.date) - new Date(b.date));
+      document.getElementById('kpi-dl-count').textContent = pendingDls.length;
+      document.getElementById('nav-badge-deadlines').textContent = pendingDls.length;
+      document.getElementById('kpi-dl-next').textContent = pendingDls.length
+        ? `Next: ${pendingDls[0].title} (${getCountdownBadge(pendingDls[0].date).label})`
+        : 'All clear';
+
+      // Exam-Anchored Pacing Grid
+      const pacingGrid = document.getElementById('dash-pacing-grid');
+      if (!activeModules.length) {
+        pacingGrid.innerHTML = `
+          <div class="col-span-full bg-bgbase border border-dashed border-bordercrisp rounded-lg p-6 text-center space-y-2">
+            <div class="font-mono text-xs text-zinc-400">No active study modules yet.</div>
+            <button onclick="switchTab('study')" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 font-mono text-xs">
+              + Set Up Study Tracker
+            </button>
+          </div>`;
+      } else {
+        pacingGrid.innerHTML = activeModules
+          .sort((a, b) => getDaysLeft(a.mod.examDate) - getDaysLeft(b.mod.examDate))
+          .map(({ sub, mod }) => {
+            const m = getModuleMetrics(mod);
+            return `
+              <div onclick="jumpToModule('${sub.id}', '${mod.id}')" class="cursor-pointer bg-bgbase hover:bg-cardhover border border-bordercrisp rounded-lg p-3.5 space-y-2 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-mono text-[10px] text-zinc-500 truncate">${escapeHTML(sub.name)}</div>
+                    <div class="text-sm font-semibold text-white truncate">${escapeHTML(mod.name)}</div>
+                  </div>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded border shrink-0 ${m.phase.cls}">${m.phase.label}</span>
+                </div>
+                <div class="w-full h-1.5 bg-cardbg rounded-full overflow-hidden">
+                  <div class="h-full bg-cyan-500 rounded-full" style="width:${m.readinessPct}%"></div>
+                </div>
+                <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
+                  <span>${m.burnRateText}</span>
+                  <span class="text-cyan-400 font-semibold">${m.readinessPct}% Ready</span>
+                </div>
+              </div>`;
+          }).join('');
+      }
+
+      // Upcoming Deadlines Widget
+      const dlBox = document.getElementById('dash-deadlines-list');
+      dlBox.innerHTML = pendingDls.length ? pendingDls.slice(0, 4).map(d => {
+        const cd = getCountdownBadge(d.date);
+        return `
+          <div class="p-3 rounded-lg bg-bgbase border border-bordercrisp flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-zinc-100 truncate">${escapeHTML(d.title)}</div>
+              <div class="font-mono text-[10px] text-zinc-500">${escapeHTML(d.category)} • ${escapeHTML(d.date)}</div>
+            </div>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded border shrink-0 ${cd.cls}">${cd.label}</span>
+          </div>`;
+      }).join('') : `<div class="p-6 text-center font-mono text-xs text-zinc-500 bg-bgbase rounded-lg border border-bordercrisp">No upcoming deadlines.</div>`;
+
+      // Unresolved Confusions & Pinned Pearls Widget
+      const confusions = state.learnings.filter(l => l.tag === 'Confusion' && !l.resolved);
+      const pinned = state.learnings.filter(l => l.pinned);
+      const merged = [...confusions, ...pinned.filter(p => !confusions.some(c => c.id === p.id))].slice(0, 4);
+
+      const lrBox = document.getElementById('dash-learnings-list');
+      lrBox.innerHTML = merged.length ? merged.map(l => `
+        <div onclick="${l.transRef ? `openTransFromRef('${l.transRef.subId}','${l.transRef.modId}','${l.transRef.transId}')` : `switchTab('learnings')`}" class="cursor-pointer p-3 rounded-lg bg-bgbase hover:bg-cardhover border-l-2 ${l.tag === 'Confusion' ? 'border-amber-400' : 'border-emerald-400'} border border-bordercrisp transition space-y-1">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="${l.tag === 'Confusion' ? 'text-amber-400' : 'text-emerald-400'} font-semibold uppercase">${escapeHTML(l.tag)} • ${escapeHTML(l.subject)}</span>
+            ${l.breadcrumb ? `<span class="text-cyan-400 truncate max-w-[160px]">${escapeHTML(l.breadcrumb)}</span>` : ''}
+          </div>
+          <p class="text-xs text-zinc-300 line-clamp-2">${escapeHTML(l.body)}</p>
+        </div>`).join('') : `<div class="p-6 text-center font-mono text-xs text-zinc-500 bg-bgbase rounded-lg border border-bordercrisp">No unresolved confusions or pinned pearls yet.</div>`;
+
+      renderHeatmap();
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('heatmap-grid');
+      grid.innerHTML = '';
+      const today = new Date();
+      let total = 0;
+
+      for (let w = 15; w >= 0; w--) {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col gap-1.5';
+        for (let d = 6; d >= 0; d--) {
+          const dt = new Date(today);
+          dt.setDate(today.getDate() - (w * 7 + d));
+          const key = formatDateISO(dt);
+          const hrs = Number(state.heatmap[key] || 0);
+          total += hrs;
+
+          const lvl = hrs === 0 ? 'hm-0'
+                    : hrs < 2   ? 'hm-1'
+                    : hrs < 4   ? 'hm-2'
+                    : hrs < 6   ? 'hm-3'
+                    : 'hm-4';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-4 h-4 rounded-sm ${lvl} hover:scale-125 transition-transform`;
+          btn.title = `${key}: ${hrs}h (Click to log)`;
+          btn.onclick = () => {
+            document.getElementById('hm-modal-date').value = key;
+            document.getElementById('hm-modal-hours').value = hrs;
+            openModal('heatmapModal');
+          };
+          col.appendChild(btn);
+        }
+        grid.appendChild(col);
+      }
+      document.getElementById('hm-total-hrs').textContent = `${total.toFixed(1)} hrs`;
+    }
+
+    function saveHeatmapHours(e) {
+      e.preventDefault();
+      const key = document.getElementById('hm-modal-date').value;
+      const hrs = Math.max(0, Math.min(16, parseFloat(document.getElementById('hm-modal-hours').value) || 0));
+      state.heatmap[key] = hrs;
+      saveState();
+      renderHeatmap();
+      closeModal('heatmapModal');
+      showToast(`Logged ${hrs}h on ${key}`, 'success');
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 2: 4-TIER STUDY TRACKER                                       */
+    /* --------------------------------------------------------------------- */
+    function openSmartQueueFromDash() {
+      switchTab('study');
+      setStudyMode('queue');
+    }
+
+    function setStudyMode(mode) {
+      studyMode = mode;
+      const bBtn = document.getElementById('btn-mode-browser');
+      const qBtn = document.getElementById('btn-mode-queue');
+      document.getElementById('study-browser-pane').classList.toggle('hidden', mode !== 'browser');
+      document.getElementById('study-queue-pane').classList.toggle('hidden', mode !== 'queue');
+
+      bBtn.className = mode === 'browser'
+        ? 'px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/40 transition'
+        : 'px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-bgbase text-zinc-400 border border-bordercrisp hover:text-white transition';
+      qBtn.className = mode === 'queue'
+        ? 'px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/40 transition'
+        : 'px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-bgbase text-zinc-400 border border-bordercrisp hover:text-white transition';
+
+      if (mode === 'queue') renderSmartQueue();
+    }
+
+    function toggleCumulativeMode() {
+      cumulativeMode = document.getElementById('cumulative-mode-toggle').checked;
+      renderSmartQueue();
+      showToast(cumulativeMode ? 'Cumulative Review Mode ON (includes archived Red/Amber transes)' : 'Cumulative Review Mode OFF', 'info');
+    }
+
+    function toggleArchivedSection() {
+      const list = document.getElementById('archived-modules-list');
+      const chev = document.getElementById('archived-chevron');
+      list.classList.toggle('hidden');
+      chev.className = list.classList.contains('hidden') ? 'fa-solid fa-chevron-down text-[10px]' : 'fa-solid fa-chevron-up text-[10px]';
+    }
+
+    function jumpToModule(subId, modId) {
+      selectedSubjectId = subId;
+      selectedModuleId = modId;
+      switchTab('study');
+      setStudyMode('browser');
+      renderStudyTracker();
+    }
+
+    function openAddModuleModal() {
+      if (!state.studySubjects.length) {
+        showToast('Create a Study Subject first.', 'info');
+        openModal('addSubjectModal');
+        return;
+      }
+      const sel = document.getElementById('new-mod-subject');
+      sel.innerHTML = state.studySubjects.map(s => `<option value="${s.id}">${escapeHTML(s.name)}</option>`).join('');
+      if (selectedSubjectId) sel.value = selectedSubjectId;
+      document.getElementById('new-mod-examdate').value = offsetISO(21);
+      openModal('addModuleModal');
+    }
+
+    function handleAddStudySubject(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-sub-name');
+      const name = input.value.trim();
+      if (!name) return;
+      const newSub = { id: 'sub-' + Date.now(), name, modules: [] };
+      state.studySubjects.push(newSub);
+      selectedSubjectId = newSub.id;
+      selectedModuleId = '';
+      input.value = '';
+      saveState();
+      closeModal('addSubjectModal');
+      renderAll();
+      showToast(`Subject "${name}" added!`, 'success');
+    }
+
+    function handleAddModule(e) {
+      e.preventDefault();
+      const subId = document.getElementById('new-mod-subject').value;
+      const name = document.getElementById('new-mod-name').value.trim();
+      const examDate = document.getElementById('new-mod-examdate').value;
+      const sub = state.studySubjects.find(s => s.id === subId);
+      if (!sub || !name) return;
+      const newMod = { id: 'mod-' + Date.now(), name, examDate, archived: false, transes: [] };
+      sub.modules.push(newMod);
+      selectedSubjectId = sub.id;
+      selectedModuleId = newMod.id;
+      document.getElementById('new-mod-name').value = '';
+      saveState();
+      closeModal('addModuleModal');
+      setStudyMode('browser');
+      renderAll();
+      showToast(`Module "${name}" created!`, 'success');
+    }
+
+    function createTransObject(title, examTag, yieldVal) {
+      return {
+        id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        examTag: examTag || 'Shift 1',
+        yield: yieldVal || 'Medium',
+        confidence: 'Red',
+        lastReviewed: '',
+        checklist: DEFAULT_PASS_TEMPLATES.map((lbl, idx) => ({ id: 'ck-' + idx + '-' + Date.now(), label: lbl, done: false })),
+        links: [],
+        notes: []
+      };
+    }
+
+    function handleAddTrans(e) {
+      e.preventDefault();
+      const ctx = getSelectedModuleContext();
+      if (!ctx) return;
+      const title = document.getElementById('new-trans-title').value.trim();
+      const examTag = document.getElementById('new-trans-examtag').value.trim() || 'Shift 1';
+      const yieldVal = document.getElementById('new-trans-yield').value;
+      if (!title) return;
+
+      ctx.mod.transes.push(createTransObject(title, examTag, yieldVal));
+      document.getElementById('new-trans-title').value = '';
+      saveState();
+      closeModal('addTransModal');
+      renderAll();
+      showToast(`Added trans "${title}"`, 'success');
+    }
+
+    function handleBulkAddTrans(e) {
+      e.preventDefault();
+      const ctx = getSelectedModuleContext();
+      if (!ctx) return;
+      const raw = document.getElementById('bulk-trans-lines').value;
+      const examTag = document.getElementById('bulk-trans-examtag').value.trim() || 'Shift 1';
+      const yieldVal = document.getElementById('bulk-trans-yield').value;
+      const lines = raw.split('\n').map(l => l.replace(/^[-*•\s]+/, '').trim()).filter(Boolean);
+      if (!lines.length) return;
+
+      lines.forEach(title => ctx.mod.transes.push(createTransObject(title, examTag, yieldVal)));
+      document.getElementById('bulk-trans-lines').value = '';
+      saveState();
+      closeModal('bulkTransModal');
+      renderAll();
+      showToast(`Generated ${lines.length} transes!`, 'success');
+    }
+
+    function getSelectedModuleContext() {
+      const sub = state.studySubjects.find(s => s.id === selectedSubjectId);
+      if (!sub) return null;
+      const mod = (sub.modules || []).find(m => m.id === selectedModuleId);
+      if (!mod) return null;
+      return { sub, mod };
+    }
+
+    function renderStudyTracker() {
+      const rail = document.getElementById('study-left-rail');
+      const archivedWrap = document.getElementById('archived-modules-wrapper');
+      const archivedList = document.getElementById('archived-modules-list');
+
+      const allMods = getAllModules();
+      const activeCount = allMods.filter(x => !x.mod.archived).length;
+      const archivedMods = allMods.filter(x => x.mod.archived);
+      document.getElementById('study-rail-summary').textContent = `${activeCount} active`;
+
+      if (!state.studySubjects.length) {
+        rail.innerHTML = `<div class="p-4 text-center font-mono text-xs text-zinc-500 bg-bgbase rounded-lg border border-dashed border-bordercrisp">No subjects yet. Click <strong>+ Subject</strong> above.</div>`;
+      } else {
+        rail.innerHTML = state.studySubjects.map(sub => {
+          const activeSubMods = (sub.modules || []).filter(m => !m.archived);
+          const allSubTrans = activeSubMods.flatMap(m => m.transes || []);
+          const subPct = allSubTrans.length ? Math.round(allSubTrans.reduce((a, t) => a + getTransPct(t), 0) / allSubTrans.length) : 0;
+
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="font-semibold text-xs text-zinc-200 truncate">${escapeHTML(sub.name)}</span>
+                <span class="font-mono text-[10px] text-cyan-400">${subPct}%</span>
+              </div>
+              <div class="space-y-1">
+                ${activeSubMods.length ? activeSubMods.map(mod => {
+                  const m = getModuleMetrics(mod);
+                  const isSel = mod.id === selectedModuleId && studyMode === 'browser';
+                  return `
+                    <button onclick="selectModule('${sub.id}','${mod.id}')" class="w-full text-left p-2.5 rounded-lg border transition ${isSel ? 'bg-cardhover border-cyan-500/50 text-white' : 'bg-bgbase border-bordercrisp text-zinc-300 hover:border-zinc-600'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium truncate">${escapeHTML(mod.name)}</span>
+                        <span class="font-mono text-[10px] text-zinc-400">${m.avgPct}%</span>
+                      </div>
+                      <div class="mt-1.5 w-full h-1 bg-cardbg rounded-full overflow-hidden">
+                        <div class="h-full bg-cyan-500" style="width:${m.avgPct}%"></div>
+                      </div>
+                      <div class="mt-1.5 flex items-center justify-between font-mono text-[10px]">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-rose-400">${m.red}R</span>
+                          <span class="text-amber-400">${m.amber}A</span>
+                          <span class="text-emerald-400">${m.green}G</span>
+                        </div>
+                        <span class="text-zinc-500">${mod.examDate ? (m.daysLeft >= 0 ? `${m.daysLeft}d` : 'Past') : 'No date'}</span>
+                      </div>
+                    </button>`;
+                }).join('') : `<div class="px-2.5 py-2 rounded-lg bg-bgbase border border-bordercrisp font-mono text-[10px] text-zinc-500">No active modules</div>`}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      if (archivedMods.length) {
+        archivedWrap.classList.remove('hidden');
+        document.getElementById('archived-count').textContent = archivedMods.length;
+        archivedList.innerHTML = archivedMods.map(({ sub, mod }) => `
+          <button onclick="selectModule('${sub.id}','${mod.id}')" class="w-full text-left px-2.5 py-2 rounded-lg border ${mod.id === selectedModuleId ? 'border-cyan-500/40 bg-cardhover' : 'border-bordercrisp bg-bgbase'} text-xs text-zinc-400 hover:text-zinc-200 flex items-center justify-between">
+            <span class="truncate">${escapeHTML(sub.name)} › ${escapeHTML(mod.name)}</span>
+            <span class="font-mono text-[10px] text-zinc-500">${(mod.transes || []).length}t</span>
+          </button>`).join('');
+      } else {
+        archivedWrap.classList.add('hidden');
+      }
+
+      renderSelectedModule();
+      renderSmartQueue();
+    }
+
+    function selectModule(subId, modId) {
+      selectedSubjectId = subId;
+      selectedModuleId = modId;
+      setStudyMode('browser');
+      renderStudyTracker();
+    }
+
+    function updateSelectedModuleExamDate(val) {
+      const ctx = getSelectedModuleContext();
+      if (!ctx) return;
+      ctx.mod.examDate = val;
+      saveState();
+      renderAll();
+      showToast('Exam date updated!', 'success');
+    }
+
+    function toggleArchiveSelectedModule() {
+      const ctx = getSelectedModuleContext();
+      if (!ctx) return;
+      ctx.mod.archived = !ctx.mod.archived;
+      saveState();
+      renderAll();
+      showToast(ctx.mod.archived ? `Archived "${ctx.mod.name}" (Exam Done)` : `Restored "${ctx.mod.name}" to active modules`, 'info');
+    }
+
+    function deleteSelectedModule() {
+      const ctx = getSelectedModuleContext();
+      if (!ctx) return;
+      ctx.sub.modules = ctx.sub.modules.filter(m => m.id !== ctx.mod.id);
+      const next = getAllModules()[0];
+      selectedSubjectId = next ? next.sub.id : (state.studySubjects[0]?.id || '');
+      selectedModuleId = next ? next.mod.id : '';
+      saveState();
+      renderAll();
+      showToast('Module deleted.');
+    }
+
+    function renderSelectedModule() {
+      const header = document.getElementById('selected-module-header');
+      const toolbar = document.getElementById('trans-toolbar');
+      const list = document.getElementById('module-trans-list');
+      const ctx = getSelectedModuleContext();
+
+      if (!ctx) {
+        toolbar.classList.add('hidden');
+        list.innerHTML = '';
+        header.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <i class="fa-solid fa-layer-group text-3xl text-zinc-700"></i>
+            <h3 class="text-sm font-semibold text-zinc-200">Start Your 4-Tier Study Tree</h3>
+            <p class="text-xs text-zinc-500 max-w-md mx-auto">Organize your studies by <strong>Subject &rarr; Module (with Exam Date) &rarr; Trans &rarr; 4-Pass Checklist &amp; Reflections</strong>.</p>
+            <div class="flex justify-center gap-2 pt-2 font-mono text-xs">
+              <button onclick="openModal('addSubjectModal')" class="px-3 py-2 rounded-lg bg-bgbase border border-bordercrisp text-zinc-200 hover:bg-cardhover">+ Add Subject</button>
+              <button onclick="openAddModuleModal()" class="px-3 py-2 rounded-lg bg-cyan-500 text-zinc-950 font-bold hover:bg-cyan-400">+ Add Module</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      toolbar.classList.remove('hidden');
+      const m = getModuleMetrics(ctx.mod);
+
+      header.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-cyan-400 uppercase tracking-wider">${escapeHTML(ctx.sub.name)}</div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+                ${escapeHTML(ctx.mod.name)}
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded border ${m.phase.cls}">${m.phase.label}</span>
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <label class="flex items-center gap-1.5 bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-1 text-zinc-400">
+                <span>Exam:</span>
+                <input type="date" value="${ctx.mod.examDate || ''}" onchange="updateSelectedModuleExamDate(this.value)" class="bg-transparent text-zinc-100 focus:outline-none">
+              </label>
+              <button onclick="toggleArchiveSelectedModule()" class="px-2.5 py-1.5 rounded-lg border ${ctx.mod.archived ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-400' : 'border-bordercrisp bg-bgbase text-zinc-300 hover:text-white'}">
+                <i class="fa-solid fa-box-archive mr-1"></i>${ctx.mod.archived ? 'Restore' : 'Exam Done'}
+              </button>
+              <button onclick="deleteSelectedModule()" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400" title="Delete Module">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+            <div class="bg-bgbase border border-bordercrisp rounded-lg p-2.5">
+              <div class="text-[10px] text-zinc-500">READINESS</div>
+              <div class="text-base font-bold text-cyan-400 mt-0.5">${m.readinessPct}%</div>
+            </div>
+            <div class="bg-bgbase border border-bordercrisp rounded-lg p-2.5">
+              <div class="text-[10px] text-zinc-500">BURN RATE</div>
+              <div class="text-xs font-semibold text-zinc-200 mt-1 truncate" title="${escapeHTML(m.burnRateText)}">${escapeHTML(m.burnRateText)}</div>
+            </div>
+            <div class="bg-bgbase border border-bordercrisp rounded-lg p-2.5">
+              <div class="text-[10px] text-zinc-500">CHECKLIST AVG</div>
+              <div class="text-base font-bold text-white mt-0.5">${m.avgPct}%</div>
+            </div>
+            <div class="bg-bgbase border border-bordercrisp rounded-lg p-2.5">
+              <div class="text-[10px] text-zinc-500">CONFIDENCE</div>
+              <div class="mt-1 flex items-center gap-2 text-xs font-bold">
+                <span class="text-rose-400">${m.red}R</span>
+                <span class="text-amber-400">${m.amber}A</span>
+                <span class="text-emerald-400">${m.green}G</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      const q = (document.getElementById('trans-search-input')?.value || '').trim().toLowerCase();
+      const confFilter = document.getElementById('trans-filter-conf')?.value || 'ALL';
+
+      const filtered = (ctx.mod.transes || []).filter(t => {
+        if (confFilter !== 'ALL' && t.confidence !== confFilter) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !(t.examTag || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="bg-cardbg border border-dashed border-bordercrisp rounded-xl p-8 text-center space-y-2">
+            <div class="font-mono text-xs text-zinc-400">${ctx.mod.transes.length ? 'No transes match your filter.' : 'No transes in this module yet.'}</div>
+            <div class="text-xs text-zinc-500">Use <strong>+ Add Trans</strong> or <strong>Bulk Add</strong> to paste your lecture list.</div>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const pct = getTransPct(t);
+        const confCls = t.confidence === 'Green'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : t.confidence === 'Amber'
+          ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+          : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        const noteCount = (t.notes || []).length;
+
+        return `
+          <div class="bg-cardbg hover:bg-cardhover border border-bordercrisp rounded-xl p-4 transition space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div onclick="openTransDrawer('${ctx.sub.id}','${ctx.mod.id}','${t.id}')" class="cursor-pointer min-w-0 flex-1">
+                <div class="text-sm font-semibold text-white hover:text-cyan-300 transition">${escapeHTML(t.title)}</div>
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] text-zinc-500 mt-1">
+                  <span class="px-1.5 py-0.5 rounded bg-bgbase border border-bordercrisp text-zinc-300">${escapeHTML(t.examTag || 'General')}</span>
+                  <span>${escapeHTML(t.yield || 'Medium')} Yield</span>
+                  <span>• ${noteCount} note(s)</span>
+                  ${t.lastReviewed ? `<span>• Rev ${escapeHTML(t.lastReviewed)}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 font-mono text-xs">
+                <button onclick="cycleTransConfidence('${ctx.sub.id}','${ctx.mod.id}','${t.id}')" class="px-2.5 py-1 rounded-lg border ${confCls} font-semibold" title="Click to cycle Red / Amber / Green">
+                  ${t.confidence}
+                </button>
+                <button onclick="openTransDrawer('${ctx.sub.id}','${ctx.mod.id}','${t.id}')" class="px-2.5 py-1 rounded-lg bg-bgbase border border-bordercrisp text-zinc-300 hover:text-cyan-400">
+                  Open &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Quick Pass Checkboxes -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-bordercrisp/80">
+              <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                ${(t.checklist || []).slice(0, 4).map((ck, idx) => `
+                  <button onclick="toggleChecklistItem('${ctx.sub.id}','${ctx.mod.id}','${t.id}','${ck.id}')" class="px-2 py-1 rounded border transition ${ck.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-bgbase border-bordercrisp text-zinc-500 hover:text-zinc-200'}">
+                    <i class="fa-solid ${ck.done ? 'fa-check' : 'fa-circle text-[6px]'} mr-1"></i>${escapeHTML(PASS_SHORT_LABELS[idx] || ck.label)}
+                  </button>`).join('')}
+              </div>
+              <span class="font-mono text-xs font-bold ${pct === 100 ? 'text-emerald-400' : 'text-cyan-400'}">${pct}%</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSmartQueue() {
+      const list = document.getElementById('smart-queue-list');
+      const queue = getSmartQueue();
+      document.getElementById('queue-count-badge').textContent = `${queue.length} queued`;
+
+      if (!queue.length) {
+        list.innerHTML = `<div class="p-8 text-center font-mono text-xs text-zinc-500 bg-bgbase rounded-lg border border-bordercrisp">No priority transes queued right now. Add modules and transes to populate your focus queue.</div>`;
+        return;
+      }
+
+      list.innerHTML = queue.slice(0, 15).map((item, idx) => `
+        <div onclick="openTransDrawer('${item.sub.id}','${item.mod.id}','${item.trans.id}')" class="cursor-pointer bg-bgbase hover:bg-cardhover border border-bordercrisp rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3 transition">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="font-mono text-xs font-bold text-zinc-500 mt-0.5">#${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${escapeHTML(item.trans.title)}</div>
+              <div class="font-mono text-[10px] text-zinc-400 mt-0.5">
+                ${escapeHTML(item.sub.name)} &rsaquo; ${escapeHTML(item.mod.name)} • ${escapeHTML(item.reason)} • ${escapeHTML(item.trans.yield)} Yield
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs shrink-0">
+            <span class="text-[10px] px-2 py-0.5 rounded border ${item.phase.cls}">${item.phase.label}</span>
+            <span class="font-bold ${item.trans.confidence === 'Red' ? 'text-rose-400' : 'text-amber-400'}">${item.trans.confidence} (${getTransPct(item.trans)}%)</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function findTransContext(subId, modId, transId) {
+      const sub = state.studySubjects.find(s => s.id === subId);
+      const mod = sub?.modules.find(m => m.id === modId);
+      const trans = mod?.transes.find(t => t.id === transId);
+      return trans ? { sub, mod, trans } : null;
+    }
+
+    function cycleTransConfidence(subId, modId, transId) {
+      const ctx = findTransContext(subId, modId, transId);
+      if (!ctx) return;
+      const order = ['Red', 'Amber', 'Green'];
+      ctx.trans.confidence = order[(order.indexOf(ctx.trans.confidence) + 1) % order.length];
+      ctx.trans.lastReviewed = formatDateISO(new Date());
+      saveState();
+      renderAll();
+      if (activeDrawerContext?.transId === transId) renderTransDrawer();
+    }
+
+    function toggleChecklistItem(subId, modId, transId, checkId) {
+      const ctx = findTransContext(subId, modId, transId);
+      if (!ctx) return;
+      const item = (ctx.trans.checklist || []).find(c => c.id === checkId);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done) {
+        ctx.trans.lastReviewed = formatDateISO(new Date());
+        const todayKey = formatDateISO(new Date());
+        state.heatmap[todayKey] = Math.min(16, Number(state.heatmap[todayKey] || 0) + 0.5);
+        showToast('Pass checked! +0.5h logged to today’s heatmap.', 'success');
+      }
+      saveState();
+      renderAll();
+      if (activeDrawerContext?.transId === transId) renderTransDrawer();
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* TRANS DETAIL SLIDE-OVER DRAWER & TWO-WAY LEARNINGS SYNC               */
+    /* --------------------------------------------------------------------- */
+    function openTransFromRef(subId, modId, transId) {
+      selectedSubjectId = subId;
+      selectedModuleId = modId;
+      switchTab('study');
+      setStudyMode('browser');
+      renderStudyTracker();
+      openTransDrawer(subId, modId, transId);
+    }
+
+    function openTransDrawer(subId, modId, transId) {
+      activeDrawerContext = { subId, modId, transId };
+      document.getElementById('transDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('transDrawer').classList.remove('translate-x-full');
+      renderTransDrawer();
+    }
+
+    function closeTransDrawer() {
+      activeDrawerContext = null;
+      document.getElementById('transDrawerBackdrop').classList.add('hidden');
+      document.getElementById('transDrawer').classList.add('translate-x-full');
+    }
+
+    function deleteCurrentTrans() {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) return;
+      ctx.mod.transes = ctx.mod.transes.filter(t => t.id !== ctx.trans.id);
+      closeTransDrawer();
+      saveState();
+      renderAll();
+      showToast('Trans deleted.');
+    }
+
+    function renderTransDrawer() {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) { closeTransDrawer(); return; }
+      const { sub, mod, trans } = ctx;
+
+      document.getElementById('drawer-breadcrumb').textContent = `${sub.name} › ${mod.name}`;
+      document.getElementById('drawer-title').textContent = trans.title;
+
+      const pct = getTransPct(trans);
+      document.getElementById('drawer-body').innerHTML = `
+        <!-- Metadata Controls -->
+        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Confidence</label>
+            <select onchange="updateTransMeta('confidence', this.value)" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-2 text-zinc-100">
+              <option value="Red" ${trans.confidence === 'Red' ? 'selected' : ''}>Red (Shaky)</option>
+              <option value="Amber" ${trans.confidence === 'Amber' ? 'selected' : ''}>Amber (Partial)</option>
+              <option value="Green" ${trans.confidence === 'Green' ? 'selected' : ''}>Green (Solid)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Yield</label>
+            <select onchange="updateTransMeta('yield', this.value)" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-2 text-zinc-100">
+              <option value="High" ${trans.yield === 'High' ? 'selected' : ''}>High</option>
+              <option value="Medium" ${trans.yield === 'Medium' ? 'selected' : ''}>Medium</option>
+              <option value="Low" ${trans.yield === 'Low' ? 'selected' : ''}>Low</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Exam Tag</label>
+            <input type="text" value="${escapeHTML(trans.examTag || '')}" onchange="updateTransMeta('examTag', this.value)" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-2 text-zinc-100">
+          </div>
+        </div>
+
+        <!-- Checklist Section -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-mono text-xs font-bold text-cyan-400 uppercase">Study Passes &amp; Checklist (${pct}%)</h4>
+            <span class="font-mono text-[10px] text-zinc-500">${trans.lastReviewed ? 'Last rev: ' + trans.lastReviewed : 'Not reviewed yet'}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${(trans.checklist || []).map(ck => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-bgbase border border-bordercrisp">
+                <label class="flex items-center gap-2.5 cursor-pointer flex-1 text-xs ${ck.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">
+                  <input type="checkbox" ${ck.done ? 'checked' : ''} onchange="toggleChecklistItem('${sub.id}','${mod.id}','${trans.id}','${ck.id}')" class="accent-emerald-500 w-4 h-4">
+                  <span>${escapeHTML(ck.label)}</span>
+                </label>
+                <button onclick="removeChecklistItem('${ck.id}')" class="text-zinc-600 hover:text-rose-400 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>
+              </div>`).join('')}
+          </div>
+          <form onsubmit="addCustomChecklistItem(event)" class="flex gap-2 font-mono text-xs">
+            <input type="text" id="drawer-new-check" required placeholder="Add custom sub-task (e.g., Memorize table 4)..." class="flex-1 bg-bgbase border border-bordercrisp rounded-lg px-3 py-1.5 text-zinc-100">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white border border-bordercrisp">+ Add</button>
+          </form>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="space-y-2.5">
+          <h4 class="font-mono text-xs font-bold text-zinc-300 uppercase">Resource Links (PDF / Deck / Samplex)</h4>
+          <div class="space-y-1.5">
+            ${(trans.links || []).length ? trans.links.map(lk => `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-bgbase border border-bordercrisp text-xs">
+                <a href="${escapeHTML(lk.url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline truncate flex items-center gap-2">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>${escapeHTML(lk.label)}
+                </a>
+                <button onclick="removeTransLink('${lk.id}')" class="text-zinc-600 hover:text-rose-400 px-1"><i class="fa-solid fa-xmark"></i></button>
+              </div>`).join('') : '<div class="font-mono text-[11px] text-zinc-500">No links attached yet.</div>'}
+          </div>
+          <form onsubmit="addTransLink(event)" class="grid grid-cols-12 gap-2 font-mono text-xs">
+            <input type="text" id="drawer-link-label" required placeholder="Label (e.g., Trans PDF)" class="col-span-5 bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100">
+            <input type="url" id="drawer-link-url" required placeholder="https://..." class="col-span-5 bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100">
+            <button type="submit" class="col-span-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white border border-bordercrisp">+</button>
+          </form>
+        </div>
+
+        <!-- Tagged Reflections & Comments (Cross-Synced to Learnings & Pearls) -->
+        <div class="space-y-3 pt-2 border-t border-bordercrisp">
+          <div class="flex items-center justify-between">
+            <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase">Comments, Notes &amp; Reflections</h4>
+            <span class="font-mono text-[10px] text-zinc-500">Syncs to Learnings &amp; Pearls</span>
+          </div>
+
+          <form onsubmit="addTransReflection(event)" class="space-y-2">
+            <textarea id="drawer-note-body" rows="2" required placeholder="Log a pearl, unresolved confusion, samplex trap, or trans errata..." class="w-full bg-bgbase border border-bordercrisp rounded-lg p-2.5 text-xs text-zinc-100"></textarea>
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <select id="drawer-note-tag" class="bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-200">
+                <option value="Pearl">Pearl</option>
+                <option value="Confusion">Confusion</option>
+                <option value="Mistake">Mistake</option>
+                <option value="Errata">Errata</option>
+              </select>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold">+ Save Reflection</button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            ${(trans.notes || []).length ? trans.notes.map(n => `
+              <div class="p-3 rounded-lg bg-bgbase border border-bordercrisp space-y-1.5">
+                <div class="flex items-center justify-between font-mono text-[10px]">
+                  <span class="px-1.5 py-0.5 rounded border ${getTagBadgeClass(n.tag)}">${escapeHTML(n.tag)}</span>
+                  <div class="flex items-center gap-2 text-zinc-500">
+                    <span>${escapeHTML(n.date)}</span>
+                    <button onclick="deleteTransReflection('${n.id}')" class="hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+                  </div>
+                </div>
+                <p class="text-xs text-zinc-200 whitespace-pre-wrap leading-relaxed">${escapeHTML(n.body)}</p>
+              </div>`).join('') : '<div class="font-mono text-[11px] text-zinc-500">No reflections logged on this trans yet.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTransMeta(field, val) {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) return;
+      ctx.trans[field] = val;
+      saveState();
+      renderAll();
+      renderTransDrawer();
+    }
+
+    function addCustomChecklistItem(e) {
+      e.preventDefault();
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      const val = document.getElementById('drawer-new-check').value.trim();
+      if (!ctx || !val) return;
+      ctx.trans.checklist.push({ id: 'ck-' + Date.now(), label: val, done: false });
+      saveState();
+      renderAll();
+      renderTransDrawer();
+    }
+
+    function removeChecklistItem(checkId) {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) return;
+      ctx.trans.checklist = ctx.trans.checklist.filter(c => c.id !== checkId);
+      saveState();
+      renderAll();
+      renderTransDrawer();
+    }
+
+    function addTransLink(e) {
+      e.preventDefault();
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      const label = document.getElementById('drawer-link-label').value.trim();
+      const url = document.getElementById('drawer-link-url').value.trim();
+      if (!ctx || !label || !url) return;
+      ctx.trans.links = ctx.trans.links || [];
+      ctx.trans.links.push({ id: 'lk-' + Date.now(), label, url });
+      saveState();
+      renderTransDrawer();
+      showToast('Resource link attached!', 'success');
+    }
+
+    function removeTransLink(linkId) {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) return;
+      ctx.trans.links = (ctx.trans.links || []).filter(l => l.id !== linkId);
+      saveState();
+      renderTransDrawer();
+    }
+
+    function addTransReflection(e) {
+      e.preventDefault();
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      const body = document.getElementById('drawer-note-body').value.trim();
+      const tag = document.getElementById('drawer-note-tag').value;
+      if (!ctx || !body) return;
+
+      const noteId = 'note-' + Date.now();
+      const ts = formatTimestamp();
+      ctx.trans.notes = ctx.trans.notes || [];
+      ctx.trans.notes.unshift({ id: noteId, tag, body, date: ts });
+      ctx.trans.lastReviewed = formatDateISO(new Date());
+
+      // Two-Way Sync into Global Learnings & Pearls
+      state.learnings.unshift({
+        id: noteId,
+        timestamp: ts,
+        subject: ctx.sub.name,
+        tag: tag,
+        body: body,
+        pinned: tag === 'Pearl',
+        resolved: false,
+        breadcrumb: `${ctx.sub.name} › ${ctx.mod.name} › ${ctx.trans.title}`,
+        transRef: { subId: ctx.sub.id, modId: ctx.mod.id, transId: ctx.trans.id },
+        followUps: []
+      });
+
+      saveState();
+      renderAll();
+      renderTransDrawer();
+      showToast(`Saved ${tag} & synced to Learnings!`, 'success');
+    }
+
+    function deleteTransReflection(noteId) {
+      if (!activeDrawerContext) return;
+      const ctx = findTransContext(activeDrawerContext.subId, activeDrawerContext.modId, activeDrawerContext.transId);
+      if (!ctx) return;
+      ctx.trans.notes = (ctx.trans.notes || []).filter(n => n.id !== noteId);
+      state.learnings = state.learnings.filter(l => l.id !== noteId);
+      saveState();
+      renderAll();
+      renderTransDrawer();
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 3: LEARNINGS & PEARLS                                         */
+    /* --------------------------------------------------------------------- */
+    function getSubjectDropdownList() {
+      const set = new Set(['General', 'Internal Medicine', 'Surgery', 'Pediatrics', 'OB-GYN', 'Pharmacology']);
+      state.studySubjects.forEach(s => set.add(s.name));
+      state.gradeSubjects.forEach(g => set.add(g.name));
+      state.rotations.forEach(r => set.add(r.name));
+      state.learnings.forEach(l => { if (l.subject) set.add(l.subject); });
+      return Array.from(set);
+    }
+
+    function getTagBadgeClass(tag) {
+      switch (tag) {
+        case 'Pearl':          return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+        case 'Confusion':      return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        case 'Mistake':        return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        case 'Errata':         return 'bg-purple-500/15 text-purple-400 border-purple-500/30';
+        case 'Attending Tip':  return 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30';
+        default:               return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+      }
+    }
+
+    function handleAddLearning(e) {
+      e.preventDefault();
+      const bodyEl = document.getElementById('learning-body');
+      const body = bodyEl.value.trim();
+      if (!body) return;
+
+      state.learnings.unshift({
+        id: 'lr-' + Date.now(),
+        timestamp: formatTimestamp(),
+        subject: document.getElementById('learning-subject').value,
+        tag: document.getElementById('learning-tag').value,
+        body,
+        pinned: document.getElementById('learning-pinned').checked,
+        resolved: false,
+        breadcrumb: '',
+        transRef: null,
+        followUps: []
+      });
+
+      bodyEl.value = '';
+      document.getElementById('learning-pinned').checked = false;
+      saveState();
+      renderAll();
+      showToast('Learning posted!', 'success');
+    }
+
+    function toggleLearningQuickFilter(kind) {
+      learningQuickFilter[kind] = !learningQuickFilter[kind];
+      document.getElementById('lf-btn-pinned').className = learningQuickFilter.pinned
+        ? 'px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 transition'
+        : 'px-3 py-1.5 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white transition';
+      document.getElementById('lf-btn-unresolved').className = learningQuickFilter.unresolved
+        ? 'px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-400 transition'
+        : 'px-3 py-1.5 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white transition';
+      renderLearningsTab();
+    }
+
+    function getFilteredLearnings() {
+      const q = (document.getElementById('learning-search')?.value || '').trim().toLowerCase();
+      const subj = document.getElementById('learning-filter-subject')?.value || 'ALL';
+      const tag = document.getElementById('learning-filter-tag')?.value || 'ALL';
+
+      return state.learnings.filter(l => {
+        if (subj !== 'ALL' && l.subject !== subj) return false;
+        if (tag !== 'ALL' && l.tag !== tag) return false;
+        if (learningQuickFilter.pinned && !l.pinned) return false;
+        if (learningQuickFilter.unresolved && l.resolved) return false;
+        if (q) {
+          const hay = `${l.body} ${l.subject} ${l.tag} ${l.breadcrumb || ''} ${(l.followUps || []).map(f => f.text).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderLearningsTab() {
+      document.getElementById('nav-badge-learnings').textContent = state.learnings.length;
+      const subjects = getSubjectDropdownList();
+
+      const compSel = document.getElementById('learning-subject');
+      const prevComp = compSel.value;
+      compSel.innerHTML = subjects.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      if (prevComp && subjects.includes(prevComp)) compSel.value = prevComp;
+
+      const filtSel = document.getElementById('learning-filter-subject');
+      const prevFilt = filtSel.value || 'ALL';
+      filtSel.innerHTML = `<option value="ALL">All Subjects</option>` + subjects.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      if (prevFilt === 'ALL' || subjects.includes(prevFilt)) filtSel.value = prevFilt;
+
+      const filtered = getFilteredLearnings();
+      document.getElementById('learnings-count-label').textContent = `Showing ${filtered.length} of ${state.learnings.length}`;
+
+      const feed = document.getElementById('learnings-feed');
+      if (!filtered.length) {
+        feed.innerHTML = `<div class="bg-cardbg border border-dashed border-bordercrisp rounded-xl p-10 text-center font-mono text-xs text-zinc-500">No learnings logged yet. Post a clinical pearl above or add a reflection inside any Trans.</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(l => {
+        const fuHtml = (l.followUps || []).map(f => `
+          <div class="pl-3 border-l-2 border-cyan-500/40 py-1">
+            <div class="font-mono text-[10px] text-cyan-400">Follow-up • ${escapeHTML(f.date)}</div>
+            <p class="text-xs text-zinc-300 mt-0.5">${escapeHTML(f.text)}</p>
+          </div>`).join('');
+
+        const fuForm = openFollowUpId === l.id ? `
+          <form onsubmit="addLearningFollowUp(event, '${l.id}')" class="mt-3 pt-3 border-t border-bordercrisp flex gap-2">
+            <input type="text" id="fu-input-${l.id}" required placeholder="Append a follow-up reflection..." class="flex-1 bg-bgbase border border-cyan-500/40 rounded-lg px-3 py-1.5 text-xs text-white">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-zinc-950 font-mono font-bold text-xs">Save</button>
+          </form>` : '';
+
+        return `
+          <article class="bg-cardbg border ${l.pinned ? 'border-emerald-500/40' : 'border-bordercrisp'} rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 font-semibold">${escapeHTML(l.subject)}</span>
+                <span class="px-2 py-0.5 rounded border ${getTagBadgeClass(l.tag)}">${escapeHTML(l.tag)}</span>
+                ${l.breadcrumb && l.transRef ? `
+                  <button onclick="openTransFromRef('${l.transRef.subId}','${l.transRef.modId}','${l.transRef.transId}')" class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/20">
+                    <i class="fa-solid fa-link mr-1 text-[9px]"></i>${escapeHTML(l.breadcrumb)}
+                  </button>` : ''}
+              </div>
+              <span class="text-zinc-500">${escapeHTML(l.timestamp)}</span>
+            </div>
+
+            <p class="text-sm text-zinc-100 whitespace-pre-wrap leading-relaxed">${escapeHTML(l.body)}</p>
+
+            ${fuHtml ? `<div class="bg-bgbase rounded-lg p-3 border border-bordercrisp space-y-2">${fuHtml}</div>` : ''}
+
+            <div class="pt-2.5 border-t border-bordercrisp flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleLearningPin('${l.id}')" class="px-2.5 py-1 rounded-lg border ${l.pinned ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400' : 'border-bordercrisp bg-bgbase text-zinc-400'}">
+                  <i class="fa-solid fa-thumbtack mr-1"></i>${l.pinned ? 'Pinned' : 'Pin'}
+                </button>
+                <button onclick="toggleLearningResolved('${l.id}')" class="px-2.5 py-1 rounded-lg border ${l.resolved ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-400' : 'border-amber-500/40 bg-amber-500/15 text-amber-400'}">
+                  <i class="fa-solid ${l.resolved ? 'fa-check-double' : 'fa-rotate-right'} mr-1"></i>${l.resolved ? 'Mastered / Resolved' : 'Needs Review'}
+                </button>
+                <button onclick="toggleFollowUpComposer('${l.id}')" class="px-2.5 py-1 rounded-lg border border-bordercrisp bg-bgbase text-zinc-300 hover:text-cyan-400">
+                  <i class="fa-regular fa-comment-dots mr-1"></i>Follow-up${(l.followUps?.length) ? ` (${l.followUps.length})` : ''}
+                </button>
+              </div>
+              <button onclick="deleteLearning('${l.id}')" class="text-zinc-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+            ${fuForm}
+          </article>`;
+      }).join('');
+
+      if (openFollowUpId) document.getElementById(`fu-input-${openFollowUpId}`)?.focus();
+    }
+
+    function toggleLearningPin(id) {
+      const l = state.learnings.find(x => x.id === id);
+      if (!l) return;
+      l.pinned = !l.pinned;
+      saveState(); renderAll();
+    }
+
+    function toggleLearningResolved(id) {
+      const l = state.learnings.find(x => x.id === id);
+      if (!l) return;
+      l.resolved = !l.resolved;
+      saveState(); renderAll();
+    }
+
+    function toggleFollowUpComposer(id) {
+      openFollowUpId = openFollowUpId === id ? null : id;
+      renderLearningsTab();
+    }
+
+    function addLearningFollowUp(e, id) {
+      e.preventDefault();
+      const l = state.learnings.find(x => x.id === id);
+      const txt = document.getElementById(`fu-input-${id}`)?.value.trim();
+      if (!l || !txt) return;
+      l.followUps = l.followUps || [];
+      l.followUps.push({ id: 'fu-' + Date.now(), date: formatTimestamp(), text: txt });
+      openFollowUpId = null;
+      saveState(); renderLearningsTab();
+      showToast('Follow-up saved!', 'success');
+    }
+
+    function deleteLearning(id) {
+      state.learnings = state.learnings.filter(x => x.id !== id);
+      // Also clean matching trans note if synced
+      getAllModules().forEach(({ mod }) => {
+        (mod.transes || []).forEach(t => {
+          if (t.notes) t.notes = t.notes.filter(n => n.id !== id);
+        });
+      });
+      saveState(); renderAll();
+      showToast('Learning removed.');
+    }
+
+    function exportLearningsMd() {
+      const items = getFilteredLearnings();
+      if (!items.length) { showToast('No learnings to export.', 'error'); return; }
+      let md = `# MedOS Learnings & Pearls\n_Exported ${formatTimestamp()}_\n\n`;
+      items.forEach(l => {
+        md += `## [${l.subject}] ${l.tag}${l.pinned ? ' ★' : ''}\n`;
+        if (l.breadcrumb) md += `> Source: ${l.breadcrumb}\n\n`;
+        md += `- Date: ${l.timestamp} | Status: ${l.resolved ? 'Resolved' : 'Needs Review'}\n\n${l.body}\n\n`;
+        (l.followUps || []).forEach(f => { md += `> **Follow-up (${f.date}):** ${f.text}\n\n`; });
+        md += `---\n\n`;
+      });
+      copyFallback(md);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `medos_learnings_${formatDateISO(new Date())}.md`; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${items.length} learnings (.md)!`, 'success');
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 4: GRADES & WHAT-IF                                           */
+    /* --------------------------------------------------------------------- */
+    function handleAddGradeSubject(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-gsub-name').value.trim();
+      if (!name) return;
+      state.gradeSubjects.push({ id: 'gs-' + Date.now(), name, items: [] });
+      document.getElementById('new-gsub-name').value = '';
+      saveState();
+      closeModal('addGradeSubjectModal');
+      renderAll();
+      showToast(`Added grade subject "${name}"`, 'success');
+    }
+
+    function openAddScoreModal() {
+      if (!state.gradeSubjects.length) {
+        showToast('Add a Grade Subject first.', 'info');
+        openModal('addGradeSubjectModal');
+        return;
+      }
+      document.getElementById('score-subject-select').innerHTML = state.gradeSubjects
+        .map(g => `<option value="${g.id}">${escapeHTML(g.name)}</option>`).join('');
+      openModal('addScoreModal');
+    }
+
+    function handleAddScore(e) {
+      e.preventDefault();
+      const gId = document.getElementById('score-subject-select').value;
+      const gSub = state.gradeSubjects.find(g => g.id === gId);
+      if (!gSub) return;
+      gSub.items.push({
+        id: 'gi-' + Date.now(),
+        label: document.getElementById('score-label-input').value.trim(),
+        score: parseFloat(document.getElementById('score-val-input').value) || 0,
+        weight: parseFloat(document.getElementById('score-weight-input').value) || 0
+      });
+      document.getElementById('score-label-input').value = '';
+      document.getElementById('score-val-input').value = '';
+      document.getElementById('score-weight-input').value = '';
+      saveState();
+      closeModal('addScoreModal');
+      renderAll();
+      showToast('Score recorded!', 'success');
+    }
+
+    function deleteGradeItem(gId, itemId) {
+      const g = state.gradeSubjects.find(x => x.id === gId);
+      if (!g) return;
+      g.items = g.items.filter(i => i.id !== itemId);
+      saveState(); renderAll();
+    }
+
+    function deleteGradeSubject(gId) {
+      state.gradeSubjects = state.gradeSubjects.filter(x => x.id !== gId);
+      saveState(); renderAll();
+      showToast('Subject removed.');
+    }
+
+    function renderGradesTab() {
+      const wiSel = document.getElementById('whatif-subject');
+      const prev = wiSel.value;
+      wiSel.innerHTML = state.gradeSubjects.length
+        ? state.gradeSubjects.map(g => `<option value="${g.id}">${escapeHTML(g.name)}</option>`).join('')
+        : `<option value="">No subjects yet</option>`;
+      if (prev && state.gradeSubjects.some(g => g.id === prev)) wiSel.value = prev;
+
+      const grid = document.getElementById('grades-grid');
+      if (!state.gradeSubjects.length) {
+        grid.innerHTML = `<div class="col-span-full bg-cardbg border border-dashed border-bordercrisp rounded-xl p-8 text-center font-mono text-xs text-zinc-500">No grade subjects tracked yet. Click <strong>+ Subject</strong> above to begin.</div>`;
+      } else {
+        grid.innerHTML = state.gradeSubjects.map(g => {
+          const { totalWeight, avg } = computeSubjectGrade(g);
+          const cls = !totalWeight ? 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                    : avg >= 85 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                    : avg >= 78 ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                    : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+          const lbl = !totalWeight ? 'EMPTY' : avg >= 85 ? 'SAFE' : avg >= 78 ? 'BORDERLINE' : 'AT-RISK';
+
+          return `
+            <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-3">
+              <div class="flex items-start justify-between border-b border-bordercrisp pb-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">${escapeHTML(g.name)}</h3>
+                  <div class="font-mono text-[11px] text-zinc-500">Logged Weight: ${totalWeight}% / 100%</div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="text-right">
+                    <div class="font-mono text-2xl font-bold text-cyan-400 privacy-target">${totalWeight ? avg.toFixed(1) + '%' : '--%'}</div>
+                    <span class="inline-block font-mono text-[10px] px-2 py-0.5 rounded border ${cls}">${lbl}</span>
+                  </div>
+                  <button onclick="deleteGradeSubject('${g.id}')" class="text-zinc-600 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${(g.items || []).length ? g.items.map(it => `
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-bgbase border border-bordercrisp font-mono text-xs">
+                    <span class="truncate pr-2 text-zinc-200">${escapeHTML(it.label)} <span class="text-zinc-500">(${it.weight}%)</span></span>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-emerald-400 font-semibold privacy-target">${Number(it.score).toFixed(1)}%</span>
+                      <button onclick="deleteGradeItem('${g.id}','${it.id}')" class="text-zinc-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                  </div>`).join('') : '<div class="font-mono text-[11px] text-zinc-500 py-2">No scores recorded yet.</div>'}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      syncWhatIfDefaults();
+      renderGradesChart();
+    }
+
+    function syncWhatIfDefaults() {
+      const g = state.gradeSubjects.find(x => x.id === document.getElementById('whatif-subject').value);
+      if (g) {
+        const { totalWeight } = computeSubjectGrade(g);
+        const rem = Math.max(0, 100 - totalWeight);
+        document.getElementById('whatif-rem').value = rem > 0 ? rem : 20;
+      }
+      computeWhatIf();
+    }
+
+    function computeWhatIf() {
+      const g = state.gradeSubjects.find(x => x.id === document.getElementById('whatif-subject').value);
+      const target = parseFloat(document.getElementById('whatif-target').value) || 85;
+      const rem = parseFloat(document.getElementById('whatif-rem').value) || 0;
+      const out = document.getElementById('whatif-output');
+      const note = document.getElementById('whatif-note');
+
+      if (!g || rem <= 0) {
+        out.textContent = '--%';
+        out.className = 'text-3xl font-bold text-zinc-500';
+        note.textContent = 'Add a subject and remaining weight > 0%.';
+        return;
+      }
+      const { earned, totalWeight } = computeSubjectGrade(g);
+      const basis = totalWeight + rem;
+      const req = (((target / 100) * basis - earned) / rem) * 100;
+
+      if (req > 100) {
+        out.textContent = `${req.toFixed(1)}%`;
+        out.className = 'text-3xl font-bold text-rose-400';
+        note.textContent = `Exceeds 100% — target of ${target}% is out of reach with ${rem}% left.`;
+      } else if (req <= 0) {
+        out.textContent = '0.0%';
+        out.className = 'text-3xl font-bold text-emerald-400';
+        note.textContent = `Target of ${target}% is already secured!`;
+      } else {
+        out.textContent = `${req.toFixed(1)}%`;
+        out.className = req >= 90 ? 'text-3xl font-bold text-amber-400' : 'text-3xl font-bold text-emerald-400';
+        note.textContent = `Need ${req.toFixed(1)}% on remaining ${rem}% to reach ${target}%.`;
+      }
+    }
+
+    function renderGradesChart() {
+      const canvas = document.getElementById('gradesChartCanvas');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (gradesChartInstance) gradesChartInstance.destroy();
+
+      const labels = state.gradeSubjects.map(g => g.name);
+      const data = state.gradeSubjects.map(g => Number(computeSubjectGrade(g).avg.toFixed(1)));
+
+      gradesChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['No Subjects'],
+          datasets: [
+            {
+              label: 'Running Avg (%)',
+              data: data.length ? data : [0],
+              borderColor: '#06b6d4',
+              backgroundColor: 'rgba(6,182,212,0.12)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true,
+              pointRadius: 4
+            },
+            {
+              label: 'Target (80%)',
+              data: (labels.length ? labels : ['']).map(() => 80),
+              borderColor: '#52525b',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa', font: { family: 'JetBrains Mono', size: 11 } } } },
+          scales: {
+            y: { min: 50, max: 100, grid: { color: '#27272a' }, ticks: { color: '#71717a', font: { family: 'JetBrains Mono', size: 10 } } },
+            x: { grid: { color: '#18181b' }, ticks: { color: '#a1a1aa', font: { family: 'JetBrains Mono', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 5: CLERKSHIP                                                  */
+    /* --------------------------------------------------------------------- */
+    function handleAddRotation(e) {
+      e.preventDefault();
+      const rot = {
+        id: 'rot-' + Date.now(),
+        name: document.getElementById('rot-name-input').value.trim(),
+        meta: document.getElementById('rot-meta-input').value.trim(),
+        dates: document.getElementById('rot-dates-input').value.trim(),
+        week: document.getElementById('rot-week-input').value.trim()
+      };
+      if (!rot.name) return;
+      state.rotations.push(rot);
+      state.activeRotationId = rot.id;
+      ['rot-name-input', 'rot-meta-input', 'rot-dates-input', 'rot-week-input'].forEach(id => document.getElementById(id).value = '');
+      saveState();
+      closeModal('addRotationModal');
+      renderAll();
+      showToast(`Added rotation "${rot.name}"`, 'success');
+    }
+
+    function selectRotation(id) {
+      state.activeRotationId = id;
+      saveState();
+      renderAll();
+    }
+
+    function setShiftStatus(mode) {
+      state.shiftStatus = mode;
+      saveState();
+      renderAll();
+      showToast(`Shift set to ${mode}`, 'info');
+    }
+
+    function adjustDutyHours(delta) {
+      state.weeklyDutyHours = Math.max(0, (state.weeklyDutyHours || 0) + delta);
+      saveState();
+      renderClerkshipTab();
+    }
+
+    function handleAddProcedure(e) {
+      e.preventDefault();
+      const name = document.getElementById('proc-name-input').value.trim();
+      const target = Math.max(1, parseInt(document.getElementById('proc-target-input').value, 10) || 5);
+      if (!name) return;
+      state.procedures.push({ id: 'pr-' + Date.now(), name, count: 0, target });
+      document.getElementById('proc-name-input').value = '';
+      document.getElementById('proc-target-input').value = 5;
+      saveState();
+      renderClerkshipTab();
+      showToast(`Added "${name}" quota`, 'success');
+    }
+
+    function bumpProcedure(id, delta) {
+      const p = state.procedures.find(x => x.id === id);
+      if (!p) return;
+      p.count = Math.max(0, p.count + delta);
+      saveState();
+      renderClerkshipTab();
+    }
+
+    function deleteProcedure(id) {
+      state.procedures = state.procedures.filter(x => x.id !== id);
+      saveState();
+      renderClerkshipTab();
+    }
+
+    function renderClerkshipTab() {
+      const activeRot = state.rotations.find(r => r.id === state.activeRotationId) || state.rotations[0];
+      const details = document.getElementById('clk-rot-details');
+
+      if (!activeRot) {
+        document.getElementById('clk-rot-name').textContent = 'No Rotation Added';
+        document.getElementById('clk-rot-meta').textContent = 'Click + Rotation to add your hospital assignments.';
+        details.classList.add('hidden');
+      } else {
+        document.getElementById('clk-rot-name').textContent = activeRot.name;
+        document.getElementById('clk-rot-meta').textContent = activeRot.meta || 'Active clinical rotation';
+        document.getElementById('clk-rot-dates').textContent = activeRot.dates || '';
+        document.getElementById('clk-rot-week').textContent = activeRot.week || '';
+        details.classList.remove('hidden');
+        document.getElementById('clk-rot-pills').innerHTML = state.rotations.map(r => `
+          <button onclick="selectRotation('${r.id}')" class="px-2.5 py-1 rounded-lg font-mono text-[11px] border ${r.id === activeRot.id ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40' : 'bg-bgbase text-zinc-400 border-bordercrisp hover:text-white'}">
+            ${escapeHTML(r.name)}
+          </button>`).join('');
+      }
+
+      ['PRE', 'DUTY', 'FROM'].forEach(mode => {
+        const el = document.getElementById(`shift-${mode}`);
+        const actCls = mode === 'PRE' ? 'border-cyan-500 bg-cyan-500/15 text-white'
+                     : mode === 'DUTY' ? 'border-amber-500 bg-amber-500/15 text-white'
+                     : 'border-emerald-500 bg-emerald-500/15 text-white';
+        el.className = state.shiftStatus === mode
+          ? `py-3 rounded-lg border flex flex-col items-center gap-1 ${actCls}`
+          : 'py-3 rounded-lg border border-bordercrisp bg-bgbase text-zinc-400 hover:text-white flex flex-col items-center gap-1';
+      });
+
+      document.getElementById('clk-duty-hours').textContent = `${state.weeklyDutyHours || 0} / 80h`;
+
+      const pGrid = document.getElementById('procedures-grid');
+      if (!state.procedures.length) {
+        pGrid.innerHTML = `<div class="col-span-full p-6 text-center font-mono text-xs text-zinc-500 bg-bgbase rounded-lg border border-dashed border-bordercrisp">No procedures tracked yet. Add IVs, ABGs, NSDs, or ECG quotas above.</div>`;
+      } else {
+        pGrid.innerHTML = state.procedures.map(p => {
+          const pct = Math.min(100, Math.round((p.count / Math.max(1, p.target)) * 100));
+          const done = p.count >= p.target;
+          return `
+            <div class="bg-bgbase border ${done ? 'border-emerald-500/40' : 'border-bordercrisp'} rounded-xl p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-white truncate">${escapeHTML(p.name)}</div>
+                  <div class="font-mono text-xs ${done ? 'text-emerald-400' : 'text-zinc-400'}">${p.count} / ${p.target} ${done ? '✓' : ''}</div>
+                </div>
+                <div class="flex items-center gap-1 font-mono">
+                  <button onclick="bumpProcedure('${p.id}', -1)" class="w-7 h-7 rounded bg-cardbg border border-bordercrisp text-zinc-400 hover:text-white text-xs">-1</button>
+                  <button onclick="bumpProcedure('${p.id}', 1)" class="px-2 h-7 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs">+1</button>
+                  <button onclick="deleteProcedure('${p.id}')" class="p-1.5 text-zinc-600 hover:text-rose-400 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-cardbg rounded-full overflow-hidden">
+                <div class="h-full ${done ? 'bg-emerald-400' : 'bg-cyan-500'}" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 6: DEADLINES & EVENTS                                         */
+    /* --------------------------------------------------------------------- */
+    function handleAddDeadline(e) {
+      e.preventDefault();
+      const title = document.getElementById('dl-title').value.trim();
+      const date = document.getElementById('dl-date').value;
+      if (!title || !date) return;
+      state.deadlines.push({
+        id: 'dl-' + Date.now(),
+        title,
+        date,
+        category: document.getElementById('dl-category').value,
+        priority: document.getElementById('dl-priority').value,
+        done: false
+      });
+      document.getElementById('dl-title').value = '';
+      saveState();
+      renderAll();
+      showToast(`Added "${title}"`, 'success');
+    }
+
+    function setDeadlineFilter(f) {
+      deadlineFilter = f;
+      document.querySelectorAll('.dlf-btn').forEach(b => {
+        b.className = 'dlf-btn px-3 py-1.5 rounded-lg bg-cardbg text-zinc-400 border border-bordercrisp';
+      });
+      const active = document.getElementById(`dlf-${f}`);
+      if (active) active.className = 'dlf-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-white border border-bordercrisp';
+      renderDeadlinesTab();
+    }
+
+    function toggleDeadlineDone(id) {
+      const d = state.deadlines.find(x => x.id === id);
+      if (!d) return;
+      d.done = !d.done;
+      saveState();
+      renderAll();
+    }
+
+    function deleteDeadline(id) {
+      state.deadlines = state.deadlines.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('Event deleted.');
+    }
+
+    function renderDeadlinesTab() {
+      const sorted = [...state.deadlines].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const filtered = deadlineFilter === 'PENDING' ? sorted.filter(d => !d.done)
+                     : deadlineFilter === 'DONE'    ? sorted.filter(d => d.done)
+                     : sorted;
+      document.getElementById('dl-count-summary').textContent = `${filtered.length} event(s)`;
+
+      const box = document.getElementById('deadlines-list');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="bg-cardbg border border-dashed border-bordercrisp rounded-xl p-8 text-center font-mono text-xs text-zinc-500">No events in this view.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(d => {
+        const cd = getCountdownBadge(d.date);
+        const dot = d.priority === 'High' ? 'bg-rose-500' : d.priority === 'Medium' ? 'bg-amber-500' : 'bg-cyan-500';
+        return `
+          <div class="bg-cardbg border border-bordercrisp rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 ${d.done ? 'opacity-60' : ''}">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="w-2 h-2 rounded-full ${dot} mt-2 shrink-0"></span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white ${d.done ? 'line-through text-zinc-400' : ''}">${escapeHTML(d.title)}</div>
+                <div class="font-mono text-[11px] text-zinc-500 mt-0.5">${escapeHTML(d.category)} • ${escapeHTML(d.date)} • ${escapeHTML(d.priority)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs shrink-0">
+              ${!d.done ? `<span class="px-2 py-0.5 rounded border text-[10px] ${cd.cls}">${cd.label}</span>` : ''}
+              <button onclick="toggleDeadlineDone('${d.id}')" class="px-3 py-1 rounded-lg border ${d.done ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-bgbase text-zinc-300 border-bordercrisp'}">
+                ${d.done ? 'Done ✓' : 'Mark Done'}
+              </button>
+              <button onclick="deleteDeadline('${d.id}')" class="p-1.5 text-zinc-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* SECTION 7: SHEETS SYNC, EMAIL DIGEST & JSON BACKUP                    */
+    /* --------------------------------------------------------------------- */
+    function renderSyncTab() {
+      document.getElementById('gas-url-input').value = state.gasUrl || '';
+      const pill = document.getElementById('sidebar-sync-pill');
+      if (state.gasUrl) {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Sheets Linked`;
+        pill.className = 'text-cyan-400 flex items-center gap-1.5';
+      } else {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Ready`;
+        pill.className = 'text-emerald-400 flex items-center gap-1.5';
+      }
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      state.gasUrl = val;
+      try {
+        if (val) localStorage.setItem(GAS_URL_PERSIST_KEY, val);
+        else localStorage.removeItem(GAS_URL_PERSIST_KEY);
+      } catch (e) {}
+      saveState();
+      renderSyncTab();
+      document.getElementById('sync-status-box').textContent = state.gasUrl
+        ? `[SAVED] Web App URL stored permanently (${formatTimestamp()}). Use "Copy Mobile Link" to link other devices in one tap.`
+        : '[INFO] Web App URL cleared.';
+      showToast('Sheets URL saved!', 'success');
+    }
+
+    function copyDeviceSyncLink() {
+      if (!state.gasUrl) {
+        showToast('Paste and save your Apps Script URL first.', 'error');
+        return;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareLink = `${baseUrl}?gasUrl=${encodeURIComponent(state.gasUrl)}`;
+      copyFallback(shareLink);
+      showToast('Mobile auto-link copied! Open it on your phone to save the Sheets URL.', 'success');
+    }
+
+    function buildSyncPayload() {
+      const StudySubjects = [];
+      const Transes = [];
+      state.studySubjects.forEach(s => {
+        (s.modules || []).forEach(m => {
+          StudySubjects.push({
+            subjectId: s.id,
+            subject: s.name,
+            moduleId: m.id,
+            module: m.name,
+            examDate: m.examDate || '',
+            archived: Boolean(m.archived)
+          });
+          (m.transes || []).forEach(t => {
+            Transes.push({
+              id: t.id,
+              subjectId: s.id,
+              subject: s.name,
+              moduleId: m.id,
+              module: m.name,
+              title: t.title,
+              examTag: t.examTag || '',
+              yield: t.yield || 'Medium',
+              confidence: t.confidence || 'Red',
+              lastReviewed: t.lastReviewed || '',
+              pct: getTransPct(t),
+              checklist: JSON.stringify(t.checklist || []),
+              links: JSON.stringify(t.links || []),
+              notes: JSON.stringify(t.notes || [])
+            });
+          });
+        });
+      });
+
+      const Grades = state.gradeSubjects.flatMap(g =>
+        (g.items || []).length
+          ? g.items.map(it => ({ subjectId: g.id, subject: g.name, itemId: it.id, label: it.label, weight: it.weight, score: it.score }))
+          : [{ subjectId: g.id, subject: g.name, itemId: '', label: '', weight: 0, score: 0 }]
+      );
+
+      const Clerkship = [
+        ...state.rotations.map(r => ({
+          kind: 'rotation',
+          id: r.id,
+          name: r.name,
+          meta: r.meta || '',
+          week: r.week || '',
+          dates: r.dates || '',
+          active: r.id === state.activeRotationId,
+          shiftStatus: state.shiftStatus
+        })),
+        ...state.procedures.map(p => ({
+          kind: 'procedure',
+          id: p.id,
+          name: p.name,
+          count: p.count,
+          target: p.target
+        }))
+      ];
+
+      const Meta = [
+        { key: 'shiftStatus', value: state.shiftStatus },
+        { key: 'weeklyDutyHours', value: String(state.weeklyDutyHours || 0) },
+        { key: 'heatmap', value: JSON.stringify(state.heatmap || {}) }
+      ];
+
+      return { StudySubjects, Transes, Learnings: state.learnings, Grades, Clerkship, Deadlines: state.deadlines, Meta };
+    }
+
+    async function pushToSheets() {
+      const box = document.getElementById('sync-status-box');
+      if (!state.gasUrl) {
+        box.textContent = '[ERROR] No Web App URL set. Paste your deployed Apps Script /exec URL above first.';
+        showToast('Paste your Apps Script URL first.', 'error');
+        return;
+      }
+      box.textContent = '[SYNCING] Pushing Study Tree, Transes, Learnings, Grades, Clerkship, Deadlines & Meta...';
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSyncPayload())
+        });
+        box.textContent = `[SYNCED] Pushed all tabs to Google Sheets (${formatTimestamp()}).`;
+        showToast('Pushed to Google Sheets!', 'success');
+      } catch (err) {
+        box.textContent = `[ERROR] Push failed: ${err.message}`;
+        showToast('Sync push failed.', 'error');
+      }
+    }
+
+    async function pullFromSheets(silent = false) {
+      const box = document.getElementById('sync-status-box');
+      if (!state.gasUrl) {
+        if (!silent) {
+          box.textContent = '[ERROR] No Web App URL set. Paste your Apps Script URL above first.';
+          showToast('Add a Google Apps Script URL first.', 'error');
+        }
+        return;
+      }
+      if (box) box.textContent = '[SYNCING] Pulling latest data from Google Sheets...';
+      try {
+        const res = await fetch(state.gasUrl);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          const d = json.data;
+
+          if (Array.isArray(d.StudySubjects) && d.StudySubjects.length) {
+            const subMap = new Map();
+            d.StudySubjects.forEach(row => {
+              const sId = row.subjectId || ('sub-' + row.subject);
+              if (!subMap.has(sId)) subMap.set(sId, { id: sId, name: row.subject || 'Untitled Subject', modules: [] });
+              const subObj = subMap.get(sId);
+              const mId = row.moduleId || ('mod-' + row.module);
+              if (!subObj.modules.some(m => m.id === mId)) {
+                subObj.modules.push({
+                  id: mId,
+                  name: row.module || 'Untitled Module',
+                  examDate: row.examDate ? String(row.examDate).slice(0, 10) : '',
+                  archived: String(row.archived) === 'true',
+                  transes: []
+                });
+              }
+            });
+
+            if (Array.isArray(d.Transes)) {
+              d.Transes.forEach(tRow => {
+                const subObj = Array.from(subMap.values()).find(s => s.id === tRow.subjectId || s.name === tRow.subject);
+                const modObj = subObj?.modules.find(m => m.id === tRow.moduleId || m.name === tRow.module);
+                if (modObj) {
+                  let checklist = DEFAULT_PASS_TEMPLATES.map((lbl, idx) => ({ id: 'c-' + idx, label: lbl, done: false }));
+                  let links = [];
+                  let notes = [];
+                  try { if (tRow.checklist) checklist = JSON.parse(tRow.checklist); } catch (e) {}
+                  try { if (tRow.links) links = JSON.parse(tRow.links); } catch (e) {}
+                  try { if (tRow.notes) notes = JSON.parse(tRow.notes); } catch (e) {}
+                  modObj.transes.push({
+                    id: tRow.id || ('tr-' + Math.random().toString(36).slice(2, 8)),
+                    title: tRow.title || 'Untitled Trans',
+                    examTag: tRow.examTag || 'Shift 1',
+                    yield: tRow.yield || 'Medium',
+                    confidence: tRow.confidence || 'Red',
+                    lastReviewed: tRow.lastReviewed || '',
+                    checklist,
+                    links,
+                    notes
+                  });
+                }
+              });
+            }
+
+            state.studySubjects = Array.from(subMap.values());
+            const firstActive = getAllModules().find(m => !m.mod.archived);
+            if (firstActive) { selectedSubjectId = firstActive.sub.id; selectedModuleId = firstActive.mod.id; }
+          }
+
+          if (Array.isArray(d.Learnings) && d.Learnings.length) {
+            state.learnings = d.Learnings.map(l => {
+              let followUps = [];
+              let transRef = null;
+              try { if (l.followUps) followUps = typeof l.followUps === 'string' ? JSON.parse(l.followUps) : l.followUps; } catch (e) {}
+              try { if (l.transRef) transRef = typeof l.transRef === 'string' ? JSON.parse(l.transRef) : l.transRef; } catch (e) {}
+              return {
+                ...l,
+                pinned: String(l.pinned) === 'true',
+                resolved: String(l.resolved) === 'true',
+                followUps: Array.isArray(followUps) ? followUps : [],
+                transRef
+              };
+            });
+          }
+
+          if (Array.isArray(d.Grades) && d.Grades.length) {
+            const gMap = new Map();
+            d.Grades.forEach(g => {
+              const gId = g.subjectId || ('g-' + g.subject);
+              if (!gMap.has(gId)) gMap.set(gId, { id: gId, name: g.subject || 'Subject', items: [] });
+              if (g.label) {
+                gMap.get(gId).items.push({
+                  id: g.itemId || ('gi-' + Math.random().toString(36).slice(2, 8)),
+                  label: g.label,
+                  weight: Number(g.weight) || 0,
+                  score: Number(g.score) || 0
+                });
+              }
+            });
+            state.gradeSubjects = Array.from(gMap.values());
+          }
+
+          if (Array.isArray(d.Clerkship) && d.Clerkship.length) {
+            const rots = d.Clerkship.filter(c => c.kind === 'rotation');
+            const procs = d.Clerkship.filter(c => c.kind === 'procedure');
+            if (rots.length) {
+              state.rotations = rots.map(r => ({ id: r.id, name: r.name, meta: r.meta || '', week: r.week || '', dates: r.dates || '' }));
+              const act = rots.find(r => String(r.active) === 'true');
+              if (act) {
+                state.activeRotationId = act.id;
+                if (act.shiftStatus) state.shiftStatus = act.shiftStatus;
+              }
+            }
+            if (procs.length) {
+              state.procedures = procs.map(p => ({ id: p.id, name: p.name, count: Number(p.count) || 0, target: Number(p.target) || 1 }));
+            }
+          }
+
+          if (Array.isArray(d.Deadlines) && d.Deadlines.length) {
+            state.deadlines = d.Deadlines.map(dl => ({
+              ...dl,
+              date: dl.date ? String(dl.date).slice(0, 10) : '',
+              done: String(dl.done) === 'true'
+            }));
+          }
+
+          if (Array.isArray(d.Meta) && d.Meta.length) {
+            d.Meta.forEach(m => {
+              if (m.key === 'shiftStatus' && m.value) state.shiftStatus = m.value;
+              if (m.key === 'weeklyDutyHours') state.weeklyDutyHours = Number(m.value) || 0;
+              if (m.key === 'heatmap' && m.value) {
+                try { state.heatmap = JSON.parse(m.value); } catch (e) {}
+              }
+            });
+          }
+
+          saveState();
+          renderAll();
+          if (box) box.textContent = `[SYNCED] Pulled latest state from Google Sheets (${formatTimestamp()}).`;
+          if (!silent) showToast('Synced from Google Sheets!', 'success');
+        }
+      } catch (err) {
+        if (box) box.textContent = `[ERROR] Pull failed: ${err.message}`;
+        if (!silent) showToast('Pull failed. Check Web App URL.', 'error');
+      }
+    }
+
+    function copyGasCode() {
+      copyFallback(GAS_CODE_TEMPLATE);
+      showToast('Code.gs copied to clipboard!', 'success');
+    }
+
+    function openEmailDigest() {
+      const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      const activeModules = getAllModules()
+        .filter(x => !x.mod.archived)
+        .sort((a, b) => getDaysLeft(a.mod.examDate) - getDaysLeft(b.mod.examDate));
+      const confusions = state.learnings.filter(l => l.tag === 'Confusion' && !l.resolved);
+      const pinned = state.learnings.filter(l => l.pinned);
+      const pendingDls = state.deadlines.filter(d => !d.done).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const priorityTranses = getSmartQueue().slice(0, 5);
+      const validGrades = state.gradeSubjects.map(computeSubjectGrade).filter(x => x.totalWeight > 0);
+      const overallAvg = computeOverallAvg();
+
+      document.getElementById('email-digest-body').innerHTML = `
+        <div class="rounded-xl overflow-hidden border border-bordercrisp bg-[#0c0c0e]">
+          <div class="p-5 bg-gradient-to-r from-cyan-950/60 via-[#0c0c0e] to-emerald-950/40 border-b border-bordercrisp">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-cyan-400 uppercase tracking-widest">
+              <span>MED.OS // DAILY CLINICAL &amp; STUDY BRIEFING</span>
+              <span>${todayLabel}</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mt-1.5">Morning Action Plan</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Prioritized by exam countdowns, weak transes, and unresolved confusions.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-bordercrisp border-b border-bordercrisp bg-bgbase font-mono">
+            <div class="p-3 text-center">
+              <div class="text-[10px] text-zinc-500 uppercase">Active Modules</div>
+              <div class="text-lg font-bold text-white mt-0.5">${activeModules.length}</div>
+            </div>
+            <div class="p-3 text-center">
+              <div class="text-[10px] text-zinc-500 uppercase">Focus Transes</div>
+              <div class="text-lg font-bold text-amber-400 mt-0.5">${priorityTranses.length}</div>
+            </div>
+            <div class="p-3 text-center">
+              <div class="text-[10px] text-zinc-500 uppercase">Confusions</div>
+              <div class="text-lg font-bold text-rose-400 mt-0.5">${confusions.length}</div>
+            </div>
+            <div class="p-3 text-center">
+              <div class="text-[10px] text-zinc-500 uppercase">Running Avg</div>
+              <div class="text-lg font-bold text-cyan-400 mt-0.5 privacy-target">${validGrades.length ? overallAvg.toFixed(1) + '%' : '--'}</div>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5 bg-bgbase">
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high"></i> 1. Exam-Anchored Pacing
+              </h4>
+              ${activeModules.length ? activeModules.map(x => {
+                const m = getModuleMetrics(x.mod);
+                return `
+                  <div class="p-3 rounded-lg bg-cardbg border border-bordercrisp flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-semibold text-white">${escapeHTML(x.sub.name)} — ${escapeHTML(x.mod.name)}</div>
+                      <div class="font-mono text-[11px] text-zinc-400 mt-0.5">${m.burnRateText} • Readiness ${m.readinessPct}%</div>
+                    </div>
+                    <span class="font-mono text-[10px] px-2.5 py-1 rounded border ${m.phase.cls}">${m.phase.label}</span>
+                  </div>`;
+              }).join('') : '<p class="text-xs font-mono text-zinc-500">No active modules scheduled yet.</p>'}
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-bolt"></i> 2. Today’s Priority Review Queue
+              </h4>
+              ${priorityTranses.length ? `
+                <div class="divide-y divide-bordercrisp border border-bordercrisp rounded-lg bg-cardbg overflow-hidden">
+                  ${priorityTranses.map(item => `
+                    <div class="p-3 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <div class="font-medium text-zinc-100 truncate">${escapeHTML(item.trans.title)}</div>
+                        <div class="font-mono text-[10px] text-zinc-500">${escapeHTML(item.sub.name)} &rsaquo; ${escapeHTML(item.mod.name)} • ${escapeHTML(item.trans.yield)} Yield</div>
+                      </div>
+                      <span class="font-mono text-[11px] shrink-0 ${item.trans.confidence === 'Red' ? 'text-rose-400 font-bold' : 'text-amber-400'}">${item.trans.confidence} (${getTransPct(item.trans)}%)</span>
+                    </div>`).join('')}
+                </div>` : '<p class="text-xs font-mono text-zinc-500">No Red or Amber transes queued.</p>'}
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-calendar-day"></i> 3. Upcoming Deadlines (${pendingDls.length})
+              </h4>
+              ${pendingDls.length ? pendingDls.slice(0, 5).map(d => {
+                const cd = getCountdownBadge(d.date);
+                return `
+                  <div class="p-2.5 rounded-lg bg-cardbg border border-bordercrisp flex items-center justify-between text-xs">
+                    <span><strong class="font-mono text-zinc-300">[${escapeHTML(d.category)}]</strong> ${escapeHTML(d.title)}</span>
+                    <span class="font-mono text-[10px] px-2 py-0.5 rounded border ${cd.cls}">${cd.label}</span>
+                  </div>`;
+              }).join('') : '<p class="text-xs font-mono text-zinc-500">All deadlines cleared.</p>'}
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb"></i> 4. Confusions &amp; High-Yield Pearls
+              </h4>
+              ${[...confusions.slice(0, 3), ...pinned.slice(0, 3)].length ? [...confusions.slice(0, 3), ...pinned.slice(0, 3)].map(l => `
+                <div class="p-3 rounded-lg bg-cardbg border-l-2 ${l.tag === 'Confusion' ? 'border-amber-400' : 'border-emerald-400'} border border-bordercrisp text-xs space-y-1">
+                  <div class="font-mono text-[10px] ${l.tag === 'Confusion' ? 'text-amber-400' : 'text-emerald-400'} uppercase font-semibold">
+                    ${escapeHTML(l.tag)} • ${escapeHTML(l.subject)} ${l.breadcrumb ? `(${escapeHTML(l.breadcrumb)})` : ''}
+                  </div>
+                  <p class="text-zinc-200 leading-relaxed">${escapeHTML(l.body)}</p>
+                </div>`).join('') : '<p class="text-xs font-mono text-zinc-500">No unresolved confusions or pinned pearls yet.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('emailDigestModal');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `medos_backup_${formatDateISO(new Date())}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!', 'success');
+    }
+
+    function importJson(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.studySubjects) || !Array.isArray(parsed.learnings)) throw new Error('Invalid format');
+          const preservedGas = state.gasUrl;
+          state = parsed;
+          if (!state.gasUrl && preservedGas) state.gasUrl = preservedGas;
+          selectedSubjectId = state.studySubjects[0]?.id || '';
+          selectedModuleId = state.studySubjects[0]?.modules?.[0]?.id || '';
+          saveState();
+          renderAll();
+          showToast('Backup restored!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function handleResetDemo() {
+      const btn = document.getElementById('reset-demo-btn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = 'Click again to wipe all data';
+        setTimeout(() => { resetConfirmPending = false; btn.textContent = 'Clear All Data'; }, 4000);
+        return;
+      }
+      resetConfirmPending = false;
+      btn.textContent = 'Clear All Data';
+      const preservedGasUrl = state.gasUrl || resolvePersistentGasUrl();
+      state = getDefaultState();
+      state.gasUrl = preservedGasUrl;
+      selectedSubjectId = '';
+      selectedModuleId = '';
+      saveState();
+      renderAll();
+      showToast('All data cleared. Your Sheets URL remains saved.', 'info');
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* BOOTSTRAP                                                             */
+    /* --------------------------------------------------------------------- */
+    function renderAll() {
+      applyPrivacyMode();
+      renderDashboard();
+      renderStudyTracker();
+      renderLearningsTab();
+      renderGradesTab();
+      renderClerkshipTab();
+      renderDeadlinesTab();
+      renderSyncTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Populate Apps Script code safely without browser HTML parsing
+      document.getElementById('gas-code-block').textContent = GAS_CODE_TEMPLATE;
+      loadState();
+      document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+      document.getElementById('dl-date').value = offsetISO(3);
+      renderAll();
+      switchTab('dashboard');
+      if (state.gasUrl) pullFromSheets(true);
+    });
+  </script>
+</body>
+</html>
