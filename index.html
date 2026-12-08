@@ -943,7 +943,7 @@
       </section>
 
 <!-- ======================= END PHASE 1 OF 8 ======================= -->
-<!-- =========================================================================
+      <!-- =========================================================================
 
   MEDOS COMPLETE UNIFIED BUILD — PHASE 2 OF 8
 
@@ -1538,7 +1538,7 @@
       </section>
 
 <!-- ======================= END PHASE 2 OF 8 ======================= -->
-<!-- =========================================================================
+      <!-- =========================================================================
 
   MEDOS COMPLETE UNIFIED BUILD — PHASE 3 OF 8
 
@@ -2203,23 +2203,17 @@
       </section>
 
 <!-- ======================= END PHASE 3 OF 8 ======================= -->
-<!-- =========================================================================
+      <!-- =========================================================================
 
-  MEDOS COMPLETE UNIFIED BUILD — PHASE 4 OF 8
+  MEDOS GITHUB REPOSITORY SYNC — PHASE 1 OF 3
 
-  PASTE DIRECTLY BELOW PHASE 3 INSIDE index.html
+  HOW TO APPLY:
 
-  INCLUDES:
+  In your assembled index.html, replace the entire PHASE 4 OF 8 section
 
-  - Tab 6: Deadlines & Events (Descriptions, Time, Links & .ics Export)
+  (from TAB 6: DEADLINES & EVENTS through the end of quickCaptureModal)
 
-  - Tab 7: Sheets Sync, Smart Auto-Sync, Email Briefing, PDF Studio & Code.gs
-
-  - Closing </main> & </div> for Main Viewport Shell
-
-  - Trans Slide-Over Detail Drawer
-
-  - Floating Quick-Capture Button (+) & Quick-Capture Modal
+  with EVERYTHING below.
 
 ========================================================================= -->
 
@@ -2407,7 +2401,7 @@
 
       <!-- ================================================================= -->
 
-      <!-- TAB 7: SHEETS SYNC, EMAIL BRIEFING & PRINT-READY PDF EXPORTS      -->
+      <!-- TAB 7: GITHUB REPOSITORY SYNC, BRIEFING & PRINT-READY PDF EXPORTS -->
 
       <!-- ================================================================= -->
 
@@ -2459,25 +2453,33 @@
 
 
 
-        <!-- Google Sheets Cloud Sync + Local JSON Backup -->
+        <!-- GitHub Repository Sync + Local JSON Backup -->
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-          <!-- Google Sheets Web App Sync -->
+
+
+          <!-- GitHub Repository Sync Card -->
 
           <div class="lg:col-span-7 bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-4">
 
-            <div>
+            <div class="flex flex-wrap items-start justify-between gap-2">
 
-              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <div>
 
-                <i class="fa-solid fa-table text-emerald-400"></i>
+                <h2 class="text-sm font-semibold text-white flex items-center gap-2">
 
-                Google Sheets Cloud Sync &amp; Email Briefing
+                  <i class="fa-brands fa-github text-white text-base"></i>
 
-              </h2>
+                  GitHub Repository Cloud Sync
 
-              <p class="text-xs text-zinc-400 mt-0.5">Saved permanently on this device. Use <strong>Copy Mobile Link</strong> to auto-connect your phone or iPad.</p>
+                </h2>
+
+                <p class="text-xs text-zinc-400 mt-0.5">Saves your entire MedOS state atomically to <code class="font-mono text-cyan-400">medos-data.json</code> in your own private GitHub repository.</p>
+
+              </div>
+
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100% FULL STATE</span>
 
             </div>
 
@@ -2485,19 +2487,61 @@
 
             <div class="space-y-3 font-mono text-xs">
 
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+                <div>
+
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">GitHub Username *</label>
+
+                  <input type="text" id="gh-owner-input" placeholder="e.g., juandelacruz" autocomplete="off" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
+
+                </div>
+
+                <div>
+
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">Repository Name * (Private OK)</label>
+
+                  <input type="text" id="gh-repo-input" placeholder="e.g., medos-db" autocomplete="off" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
+
+                </div>
+
+              </div>
+
+
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+                <div>
+
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">Branch</label>
+
+                  <input type="text" id="gh-branch-input" value="main" placeholder="main" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
+
+                </div>
+
+                <div>
+
+                  <label class="block text-[10px] text-zinc-500 uppercase mb-1">Data File Path</label>
+
+                  <input type="text" id="gh-path-input" value="medos-data.json" placeholder="medos-data.json" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
+
+                </div>
+
+              </div>
+
+
+
               <div>
 
-                <label class="block text-[10px] text-zinc-500 uppercase mb-1">Apps Script Web App URL (/exec)</label>
+                <label class="block text-[10px] text-zinc-500 uppercase mb-1">Fine-Grained Personal Access Token * (Saved Locally Only)</label>
 
-                <div class="flex flex-wrap gap-2">
+                <div class="flex gap-2">
 
-                  <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[200px] bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
+                  <input type="password" id="gh-token-input" placeholder="github_pat_... or ghp_..." autocomplete="off" class="flex-1 bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100 placeholder-zinc-600 focus:border-cyan-500 focus:outline-none">
 
-                  <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white border border-bordercrisp transition">Save URL</button>
+                  <button type="button" onclick="toggleGhTokenVisibility()" class="px-3 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-400 hover:text-white border border-bordercrisp" title="Show/Hide Token">
 
-                  <button type="button" onclick="copyMobileLink()" class="px-3 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition" title="Copy URL with ?gasUrl=... to auto-link your phone/iPad">
-
-                    <i class="fa-solid fa-mobile-screen mr-1"></i>Copy Mobile Link
+                    <i id="gh-token-eye" class="fa-solid fa-eye"></i>
 
                   </button>
 
@@ -2507,23 +2551,25 @@
 
 
 
+              <!-- Save / Test / Mobile Link Row -->
+
               <div class="flex flex-wrap gap-2 pt-1">
 
-                <button type="button" onclick="pushToSheets()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold transition flex items-center gap-2">
+                <button type="button" onclick="saveGitHubConfig()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white border border-bordercrisp font-bold transition">
 
-                  <i class="fa-solid fa-cloud-arrow-up"></i> Push to Sheets
-
-                </button>
-
-                <button type="button" onclick="pullFromSheets(false)" class="px-4 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp transition flex items-center gap-2">
-
-                  <i class="fa-solid fa-cloud-arrow-down"></i> Pull from Sheets
+                  <i class="fa-solid fa-floppy-disk mr-1"></i>Save Config
 
                 </button>
 
-                <button type="button" onclick="openEmailDigest()" class="px-4 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold transition flex items-center gap-2">
+                <button type="button" onclick="testGitHubConnection()" class="px-3.5 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp transition">
 
-                  <i class="fa-solid fa-envelope-open-text"></i> Preview Daily Email
+                  <i class="fa-solid fa-plug-circle-check text-emerald-400 mr-1"></i>Test Connection
+
+                </button>
+
+                <button type="button" onclick="copyGitHubMobileLink()" class="px-3.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition" title="Copy private #hash link to auto-connect your phone or iPad">
+
+                  <i class="fa-solid fa-mobile-screen mr-1"></i>Copy Mobile Link
 
                 </button>
 
@@ -2531,9 +2577,35 @@
 
 
 
-              <div id="sync-status-box" class="bg-bgbase border border-bordercrisp rounded-lg p-3 text-[11px] text-zinc-400">
+              <!-- Push / Pull / Briefing Row -->
 
-                [READY] Operating in localStorage mode until a Web App URL is linked.
+              <div class="flex flex-wrap gap-2 pt-1">
+
+                <button type="button" onclick="pushToGitHub(false)" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold transition flex items-center gap-2">
+
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Push ALL to GitHub
+
+                </button>
+
+                <button type="button" onclick="pullFromGitHub(false)" class="px-4 py-2 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp transition flex items-center gap-2">
+
+                  <i class="fa-solid fa-cloud-arrow-down"></i> Pull ALL from GitHub
+
+                </button>
+
+                <button type="button" onclick="openEmailDigest()" class="px-4 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold transition flex items-center gap-2">
+
+                  <i class="fa-solid fa-clipboard-list"></i> Daily Briefing
+
+                </button>
+
+              </div>
+
+
+
+              <div id="sync-status-box" class="bg-bgbase border border-bordercrisp rounded-lg p-3 text-[11px] text-zinc-400 leading-relaxed">
+
+                [READY] Operating in localStorage mode until a GitHub repository &amp; token are saved.
 
               </div>
 
@@ -2555,7 +2627,7 @@
 
                   <div id="autosync-status-text" class="text-[10px] text-zinc-500 mt-0.5">
 
-                    Auto-pushes 4s after edits &amp; queues offline hospital dead-zone changes.
+                    Auto-commits to GitHub 4s after edits &amp; retries automatically after offline dead zones.
 
                   </div>
 
@@ -2571,7 +2643,7 @@
 
 
 
-          <!-- Local JSON Backup & Data Wipe -->
+          <!-- Local JSON Backup & Clean Slate -->
 
           <div class="lg:col-span-5 bg-cardbg border border-bordercrisp rounded-xl p-5 flex flex-col justify-between space-y-4">
 
@@ -2611,11 +2683,23 @@
 
 
 
-            <div class="pt-3 border-t border-bordercrisp flex items-center justify-between font-mono text-[11px]">
+            <div class="pt-3 border-t border-bordercrisp space-y-2 font-mono text-[11px]">
 
-              <span class="text-zinc-500">Keeps your Sheets link intact</span>
+              <div class="flex items-center justify-between">
 
-              <button type="button" id="clear-all-btn" onclick="handleClearAllData()" class="text-rose-400 hover:underline font-semibold">Clear All Data</button>
+                <span class="text-zinc-500">Keeps your GitHub repo link</span>
+
+                <button type="button" id="clear-all-btn" onclick="handleClearAllData()" class="text-rose-400 hover:underline font-semibold">Clear All Data</button>
+
+              </div>
+
+              <div class="flex items-center justify-between">
+
+                <span class="text-zinc-500">Disconnect this browser</span>
+
+                <button type="button" onclick="clearGitHubConfig()" class="text-zinc-400 hover:text-rose-400 hover:underline">Forget GitHub Token</button>
+
+              </div>
 
             </div>
 
@@ -2625,35 +2709,53 @@
 
 
 
-        <!-- Bulletproof Google Apps Script (Code.gs) -->
+        <!-- 2-Minute GitHub Repository Setup Guide -->
 
         <div class="bg-cardbg border border-bordercrisp rounded-xl p-5 space-y-3">
 
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
 
-            <div>
+            <i class="fa-solid fa-shield-halved text-cyan-400"></i>
 
-              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            2-Minute Private GitHub Database Setup (Zero Google Sheets)
 
-                <i class="fa-solid fa-code text-cyan-400"></i>
+          </h2>
 
-                Google Apps Script (Code.gs) — Hardened Sync &amp; HTML Email Briefing
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-zinc-300">
 
-              </h2>
+            <div class="p-3.5 rounded-lg bg-bgbase border border-bordercrisp space-y-1.5">
 
-              <p class="text-xs text-zinc-400 mt-0.5">Paste into Google Sheets &rarr; Extensions &rarr; Apps Script, deploy as Web App, then run <code class="font-mono text-cyan-400">setupDailyTrigger()</code> once.</p>
+              <div class="font-mono text-[11px] font-bold text-cyan-400">1. CREATE A PRIVATE REPO</div>
+
+              <p class="leading-relaxed text-zinc-400">On GitHub, click <strong>New repository</strong> (e.g., <code class="text-zinc-200">medos-db</code>), set visibility to <strong>Private</strong>, check <strong>Add a README file</strong>, and create it.</p>
 
             </div>
 
-            <button type="button" onclick="copyGasCode()" class="px-3.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-semibold transition flex items-center gap-1.5">
+            <div class="p-3.5 rounded-lg bg-bgbase border border-bordercrisp space-y-1.5">
 
-              <i class="fa-regular fa-copy"></i> Copy Code.gs
+              <div class="font-mono text-[11px] font-bold text-emerald-400">2. GENERATE A SCOPED TOKEN</div>
 
-            </button>
+              <p class="leading-relaxed text-zinc-400">Go to <strong>Settings &rarr; Developer settings &rarr; Fine-grained tokens</strong>. Select <strong>Only select repositories</strong> (<code class="text-zinc-200">medos-db</code>) and set <strong>Contents: Read and write</strong>.</p>
+
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-bgbase border border-bordercrisp space-y-1.5">
+
+              <div class="font-mono text-[11px] font-bold text-amber-400">3. LINK ALL YOUR DEVICES</div>
+
+              <p class="leading-relaxed text-zinc-400">Paste your Username, Repo, and Token above, tap <strong>Save Config</strong> &rarr; <strong>Push ALL to GitHub</strong>. Tap <strong>Copy Mobile Link</strong> to auto-connect your phone/iPad securely via URL hash.</p>
+
+            </div>
 
           </div>
 
-          <pre id="gas-code-display" class="bg-bgbase border border-bordercrisp rounded-lg p-4 font-mono text-[11px] text-zinc-300 overflow-x-auto max-h-80 leading-relaxed"></pre>
+          <p class="font-mono text-[10px] text-zinc-500">
+
+            <i class="fa-solid fa-lock text-emerald-400 mr-1"></i>
+
+            Privacy &amp; Security: Your token is saved only in your browser's localStorage (never committed to GitHub). Your Ward Census scratchpad is excluded from GitHub commits and stays strictly on this device.
+
+          </p>
 
         </div>
 
@@ -2747,7 +2849,7 @@
 
         <button type="button" onclick="switchQuickCaptureTab('deadline')" id="qc-tab-deadline" class="qc-tab-btn py-2 rounded-lg text-zinc-400 hover:text-white border border-transparent">Deadline</button>
 
-        <button type="button" onclick="switchQuickCaptureTab('sync')" id="qc-tab-sync" class="qc-tab-btn py-2 rounded-lg text-zinc-400 hover:text-white border border-transparent">Sync</button>
+        <button type="button" onclick="switchQuickCaptureTab('sync')" id="qc-tab-sync" class="qc-tab-btn py-2 rounded-lg text-zinc-400 hover:text-white border border-transparent">GitHub</button>
 
       </div>
 
@@ -2849,7 +2951,7 @@
 
 
 
-        <!-- Quick Sync & Study Actions -->
+        <!-- Quick GitHub Sync & Study Actions -->
 
         <div id="qc-panel-sync" class="qc-panel hidden space-y-3 font-mono text-xs">
 
@@ -2859,7 +2961,7 @@
 
               <div class="text-white font-semibold">Smart Auto-Sync</div>
 
-              <div id="qc-autosync-sub" class="text-[10px] text-zinc-500 mt-0.5 truncate">Auto-pushes 4s after edits</div>
+              <div id="qc-autosync-sub" class="text-[10px] text-zinc-500 mt-0.5 truncate">Auto-commits 4s after edits</div>
 
             </div>
 
@@ -2881,15 +2983,15 @@
 
           <div class="grid grid-cols-2 gap-2">
 
-            <button type="button" onclick="pushToSheets(); closeModal('quickCaptureModal');" class="py-2.5 px-3 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp">
+            <button type="button" onclick="pushToGitHub(false); closeModal('quickCaptureModal');" class="py-2.5 px-3 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp">
 
-              <i class="fa-solid fa-cloud-arrow-up text-cyan-400 mr-1"></i>Push Now
+              <i class="fa-solid fa-cloud-arrow-up text-cyan-400 mr-1"></i>Push GitHub
 
             </button>
 
-            <button type="button" onclick="pullFromSheets(false); closeModal('quickCaptureModal');" class="py-2.5 px-3 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp">
+            <button type="button" onclick="pullFromGitHub(false); closeModal('quickCaptureModal');" class="py-2.5 px-3 rounded-lg bg-bgbase hover:bg-cardhover text-zinc-200 border border-bordercrisp">
 
-              <i class="fa-solid fa-cloud-arrow-down text-emerald-400 mr-1"></i>Pull Now
+              <i class="fa-solid fa-cloud-arrow-down text-emerald-400 mr-1"></i>Pull GitHub
 
             </button>
 
@@ -2903,22 +3005,18 @@
 
   </div>
 
-<!-- ======================= END PHASE 4 OF 8 ======================= -->
+<!-- ==================== END GITHUB SYNC PHASE 1 OF 3 ==================== -->
   <!-- =========================================================================
 
-  MEDOS COMPLETE UNIFIED BUILD — PHASE 5 OF 8
+  MEDOS GITHUB REPOSITORY SYNC — PHASE 2 OF 3
 
-  PASTE DIRECTLY BELOW PHASE 4 INSIDE index.html
+  HOW TO APPLY:
 
-  INCLUDES:
+  In your assembled index.html, replace the entire PHASE 5 OF 8 section
 
-  - All Application Modals (Study, Drill, Grades, Calibration, Clerkship,
+  (everything between the end of quickCaptureModal and the start of
 
-    Attendance/Makeup, Deadlines, Focus Timer, Command Palette, Email, PDF)
-
-  - Dedicated Off-Screen Print Stage & Toast Container
-
-  - Opening <script>, Bulletproof Code.gs v2 Template, Clean State & Helpers
+  PHASE 6 OF 8 / SECTION 1: DASHBOARD) with EVERYTHING below.
 
 ========================================================================= -->
 
@@ -3048,7 +3146,7 @@
 
           <label class="block text-[10px] text-zinc-500 uppercase mb-1">Module / Shifting Name *</label>
 
-          <input type="text" id="mod-name-input" required placeholder="e.g., Module 3 — Cardiovascular & Renal" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
+          <input type="text" id="mod-name-input" required placeholder="e.g., Module 3 — Cardiovascular &amp; Renal" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
 
         </div>
 
@@ -3608,7 +3706,7 @@
 
             <label class="block text-[10px] text-emerald-400 uppercase mb-1 font-bold">Actual Exam Score (%) *</label>
 
-            <input type="number" id="cal-actual" min="0" max="100" step="0.1" required placeholder="e.g., 85.0" oninput="updateLiveDeltaPreview()" class="w-full bg-bgbase border border-emerald-500/40 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-base font-bold text-white">
+            <input type="number" id="cal-actual" min="0" max="100" step="0.1" required placeholder="e.g., 84.5" oninput="updateLiveDeltaPreview()" class="w-full bg-bgbase border border-emerald-500/40 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-base font-bold text-white">
 
           </div>
 
@@ -3632,7 +3730,7 @@
 
           <label class="block text-[10px] text-zinc-500 uppercase mb-1">Post-Exam Debrief Note (Optional)</label>
 
-          <textarea id="cal-note" rows="2" placeholder="What worked or surprised you on the actual exam?" class="w-full bg-bgbase border border-bordercrisp rounded-lg p-2.5 text-xs text-zinc-100 font-sans placeholder-zinc-500"></textarea>
+          <textarea id="cal-note" rows="2" placeholder="What worked or surprised you on the exam?" class="w-full bg-bgbase border border-bordercrisp rounded-lg p-2.5 text-xs text-zinc-100 font-sans placeholder-zinc-500"></textarea>
 
         </div>
 
@@ -3644,7 +3742,7 @@
 
             <input type="checkbox" id="cal-push-grade" onchange="document.getElementById('cal-weight-row').classList.toggle('hidden', !this.checked)" class="accent-cyan-500 w-4 h-4">
 
-            <span>Also record score into <strong class="text-cyan-400">Grades &amp; What-If</strong></span>
+            <span>Also record this score in <strong class="text-cyan-400">Grades &amp; What-If</strong></span>
 
           </label>
 
@@ -3676,7 +3774,7 @@
 
 
 
-  <!-- 11. Add Clerkship Rotation Modal -->
+  <!-- 11. Add Rotation Modal -->
 
   <div id="addRotationModal" onclick="if(event.target===this) closeModal('addRotationModal')" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
 
@@ -3694,9 +3792,9 @@
 
         <div>
 
-          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Department / Rotation *</label>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Department / Rotation Name *</label>
 
-          <input type="text" id="rot-name" required placeholder="e.g., Internal Medicine, Surgery, Pediatrics" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
+          <input type="text" id="rot-name" required placeholder="e.g., Internal Medicine, Surgery, OB-GYN" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
 
         </div>
 
@@ -3704,7 +3802,7 @@
 
           <label class="block text-[10px] text-zinc-500 uppercase mb-1">Hospital / Ward / Preceptor</label>
 
-          <input type="text" id="rot-meta" placeholder="e.g., Medical Center Ward 3A • Dr. Santos" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
+          <input type="text" id="rot-meta" placeholder="e.g., General Hospital Ward 3A • Dr. Santos" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
 
         </div>
 
@@ -3714,15 +3812,15 @@
 
             <label class="block text-[10px] text-zinc-500 uppercase mb-1">Date Range</label>
 
-            <input type="text" id="rot-dates" placeholder="e.g., Jan 5 – Feb 28" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+            <input type="text" id="rot-dates" placeholder="e.g., Oct 15 – Dec 10" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
 
           </div>
 
           <div>
 
-            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Progress / Week</label>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Week / Status</label>
 
-            <input type="text" id="rot-week" placeholder="e.g., Week 2 of 8" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
+            <input type="text" id="rot-week" placeholder="e.g., Week 3 of 8" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-100">
 
           </div>
 
@@ -3744,7 +3842,7 @@
 
 
 
-  <!-- 12. Attendance Cutoff Modal -->
+  <!-- 12. Attendance Cutoff Tracker Modal -->
 
   <div id="attendanceModal" onclick="if(event.target===this) closeModal('attendanceModal')" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
 
@@ -3770,9 +3868,9 @@
 
         <div>
 
-          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject or Rotation *</label>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Subject or Rotation Name *</label>
 
-          <input type="text" id="att-name" list="att-subject-suggestions" required placeholder="e.g., Internal Medicine, Surgery Ward" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
+          <input type="text" id="att-name" list="att-subject-suggestions" required placeholder="e.g., Internal Medicine, Surgery Ward" class="w-full bg-bgbase border border-bordercrisp focus:border-amber-400 focus:outline-none rounded-lg px-3 py-2 text-white font-sans">
 
           <datalist id="att-subject-suggestions"></datalist>
 
@@ -3832,9 +3930,9 @@
 
         <div>
 
-          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Department Policy / Notes</label>
+          <label class="block text-[10px] text-zinc-500 uppercase mb-1">Policy / Clearance Notes (Optional)</label>
 
-          <input type="text" id="att-notes" placeholder="e.g., 1 missed 24h duty = 2 makeup duties + med cert" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-200 font-sans">
+          <input type="text" id="att-notes" placeholder="e.g., 1 missed 24h duty = 2 makeups + med cert" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-zinc-200 font-sans">
 
         </div>
 
@@ -3890,7 +3988,7 @@
 
           <div>
 
-            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Requirement *</label>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Makeup Requirement *</label>
 
             <input type="text" id="mk-req" required placeholder="e.g., 1x 24h Duty, 12h Ward" class="w-full bg-bgbase border border-bordercrisp rounded-lg px-3 py-2 text-white font-sans">
 
@@ -3906,7 +4004,7 @@
 
               <option value="Scheduled">Scheduled</option>
 
-              <option value="Cleared">Cleared</option>
+              <option value="Cleared">Cleared / Signed</option>
 
             </select>
 
@@ -3938,7 +4036,7 @@
 
           <label class="block text-[10px] text-zinc-500 uppercase mb-1">Reason / Sign-Off Notes</label>
 
-          <textarea id="mk-reason" rows="2" placeholder="e.g., Excused sick leave; needs Chief Resident sign-off" class="w-full bg-bgbase border border-bordercrisp rounded-lg p-2.5 text-zinc-200 font-sans placeholder-zinc-500"></textarea>
+          <textarea id="mk-reason" rows="2" placeholder="e.g., Excused sick leave; needs Chief Resident signature" class="w-full bg-bgbase border border-bordercrisp rounded-lg p-2.5 text-zinc-200 font-sans placeholder-zinc-500"></textarea>
 
         </div>
 
@@ -3946,7 +4044,7 @@
 
           <input type="checkbox" id="mk-push-deadline" class="accent-cyan-500 w-4 h-4">
 
-          <span>Also add Scheduled Date to <strong class="text-cyan-400">Deadlines &amp; Email Briefing</strong></span>
+          <span>Also add Scheduled Date to <strong class="text-cyan-400">Deadlines</strong></span>
 
         </label>
 
@@ -3996,7 +4094,7 @@
 
           <div>
 
-            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Date *</label>
+            <label class="block text-[10px] text-zinc-500 uppercase mb-1">Date</label>
 
             <input type="date" id="edit-dl-date" required class="w-full bg-bgbase border border-bordercrisp rounded-lg px-2.5 py-2 text-zinc-100">
 
@@ -4138,7 +4236,7 @@
 
         <button type="button" onclick="resetFocusTimer()" class="px-4 py-2.5 rounded-lg bg-bgbase border border-bordercrisp text-zinc-300 hover:text-white">Reset</button>
 
-        <button type="button" onclick="logFocusSessionNow()" class="px-3 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/25" title="Log elapsed focus time now">+Log</button>
+        <button type="button" onclick="logFocusSessionNow()" class="px-3 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/25" title="Log elapsed time now">+Log</button>
 
       </div>
 
@@ -4158,7 +4256,7 @@
 
         <i class="fa-solid fa-magnifying-glass text-cyan-400 text-xs"></i>
 
-        <input type="text" id="cmd-search-input" oninput="renderCommandPaletteResults()" placeholder="Jump to tab, trans, deadline, drill, or PDF export..." class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none">
+        <input type="text" id="cmd-search-input" oninput="renderCommandPaletteResults()" placeholder="Jump to tab, trans, deadline, PDF, or GitHub sync..." class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none">
 
         <kbd class="px-1.5 py-0.5 font-mono text-[10px] rounded bg-bgbase border border-bordercrisp text-zinc-500">ESC</kbd>
 
@@ -4172,19 +4270,19 @@
 
 
 
-  <!-- 17. Daily Email Digest Preview Modal -->
+  <!-- 17. Daily Action Plan Briefing Modal -->
 
   <div id="emailDigestModal" onclick="if(event.target===this) closeModal('emailDigestModal')" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
 
-    <div class="bg-cardbg border border-bordercrisp rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+    <div class="bg-cardbg border border-bordercrisp rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
 
       <div class="px-5 py-3.5 bg-[#0c0c0e] border-b border-bordercrisp flex items-center justify-between">
 
         <div class="flex items-center gap-2 font-mono text-xs text-cyan-400 font-bold">
 
-          <i class="fa-solid fa-envelope-open-text"></i>
+          <i class="fa-solid fa-clipboard-list"></i>
 
-          <span>DAILY HTML BRIEFING PREVIEW</span>
+          <span>MED.OS DAILY BRIEFING</span>
 
         </div>
 
@@ -4192,11 +4290,11 @@
 
       </div>
 
-      <div id="email-digest-body" class="p-5 overflow-y-auto space-y-5 bg-bgbase"></div>
+      <div id="email-digest-body" class="p-5 overflow-y-auto bg-bgbase"></div>
 
       <div class="px-5 py-3 bg-[#0c0c0e] border-t border-bordercrisp flex items-center justify-between font-mono text-[11px] text-zinc-500">
 
-        <span>Sent automatically at 6:00 AM via Code.gs</span>
+        <span>Synced via your private GitHub repository</span>
 
         <button type="button" onclick="closeModal('emailDigestModal')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white">Close</button>
 
@@ -4208,7 +4306,7 @@
 
 
 
-  <!-- 18. Print & PDF Export Studio Modal -->
+  <!-- 18. White-Paper Print & PDF Export Studio Modal -->
 
   <div id="printStudioModal" onclick="if(event.target===this) closePrintStudio()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
 
@@ -4220,7 +4318,7 @@
 
           <i class="fa-solid fa-print"></i>
 
-          <span>WHITE-PAPER PRINT &amp; PDF STUDIO</span>
+          <span>PRINT &amp; PDF EXPORT STUDIO</span>
 
         </div>
 
@@ -4282,7 +4380,7 @@
 
           <input type="text" id="print-prof-name" oninput="savePrintProfileAndRefresh()" placeholder="Your Name (e.g., Juan Dela Cruz, Jr. Clerk)" class="sm:col-span-4 bg-cardbg border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100 placeholder-zinc-500 font-sans">
 
-          <input type="text" id="print-prof-inst" oninput="savePrintProfileAndRefresh()" placeholder="School / Hospital / Department" class="sm:col-span-4 bg-cardbg border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100 placeholder-zinc-500 font-sans">
+          <input type="text" id="print-prof-inst" oninput="savePrintProfileAndRefresh()" placeholder="School / Hospital / Dept" class="sm:col-span-4 bg-cardbg border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100 placeholder-zinc-500 font-sans">
 
           <input type="text" id="print-prof-id" oninput="savePrintProfileAndRefresh()" placeholder="ID / Group / Rotation" class="sm:col-span-4 bg-cardbg border border-bordercrisp rounded-lg px-2.5 py-1.5 text-zinc-100 placeholder-zinc-500">
 
@@ -4314,7 +4412,7 @@
 
           <div id="print-opts-summary" class="hidden sm:col-span-12 flex flex-wrap items-center gap-4 pt-1 text-[11px] text-zinc-300">
 
-            <label class="flex items-center gap-1.5 cursor-pointer select-none"><input type="checkbox" id="print-opt-sum-grades" checked onchange="refreshPrintPreview()" class="accent-amber-500"><span>Show Raw Exam Scores</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none"><input type="checkbox" id="print-opt-sum-grades" checked onchange="refreshPrintPreview()" class="accent-amber-500"><span>Show Exam Scores &amp; Averages</span></label>
 
             <label class="flex items-center gap-1.5 cursor-pointer select-none"><input type="checkbox" id="print-opt-sum-cal" checked onchange="refreshPrintPreview()" class="accent-amber-500"><span>Include Post-Exam Calibration</span></label>
 
@@ -4338,13 +4436,9 @@
 
 
 
-  <!-- Dedicated Off-Screen Print Stage (Visible ONLY in @media print) -->
+  <!-- Off-Screen Print Stage & Toast Stack -->
 
   <div id="print-stage" class="print-paper"></div>
-
-
-
-  <!-- Toast Stack -->
 
   <div id="toast-container" class="fixed right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -4352,33 +4446,31 @@
 
   <!-- ===================================================================== -->
 
-  <!-- UNIFIED APPLICATION ENGINE                                            -->
+  <!-- APPLICATION JAVASCRIPT — CORE CONSTANTS, STATE & SHARED HELPERS       -->
 
   <!-- ===================================================================== -->
 
   <script>
 
-    const STORAGE_KEY          = 'medos_unified_state_v1';
+    const STORAGE_KEY        = 'medos_os_unified_v1';
 
-    const GAS_URL_PERSIST_KEY  = 'medos_persistent_gas_url_v1';
+    const GH_CONFIG_KEY      = 'medos_github_config_v1';
 
-    const AUTOSYNC_KEY         = 'medos_autosync_enabled_v1';
+    const AUTOSYNC_KEY       = 'medos_autosync_enabled_v1';
 
-    const PRINT_PROFILE_KEY    = 'medos_print_profile_v1';
-
-    const DEFAULT_GAS_URL      = ''; // Optional: hardcode your /exec URL here for every fresh device
+    const PRINT_PROFILE_KEY  = 'medos_print_profile_v1';
 
 
 
     const DEFAULT_CHECKLIST_STEPS = [
 
-      '1st Pass — Read / Annotate Trans',
+      '1st Pass (Read & Highlight)',
 
-      'Active Recall / Flashcards',
+      '2nd Pass (Active Recall / Flashcards)',
 
-      'Samplex / Practice Questions',
+      'Samplex / Practice Qs',
 
-      'Pre-Exam Rapid Polish'
+      'Final Pre-Exam Polish'
 
     ];
 
@@ -4388,11 +4480,11 @@
 
       { id: 'Knowledge Gap',  color: '#f43f5e', tip: 'Concept gap — revisit the source trans and run a blank-page Active Recall pass.' },
 
-      { id: 'Misread Stem',   color: '#f59e0b', tip: 'Reading trap — slow down and underline age, timeline, and negations (NOT/EXCEPT).' },
+      { id: 'Misread Stem',   color: '#f59e0b', tip: 'Reading trap — slow down and underline patient age, timeline, and negations (NOT/EXCEPT).' },
 
-      { id: 'Second-Guessed', color: '#a855f7', tip: 'Stick with your first instinct unless concrete clinical evidence in the stem proves otherwise.' },
+      { id: 'Second-Guessed', color: '#a855f7', tip: 'Stick with your first instinct unless concrete clinical evidence in the stem disproves it.' },
 
-      { id: 'Recall Slip',    color: '#06b6d4', tip: 'You knew it but blanked — drill this card in Rapid Recall 2-3 times over the next 48 hours.' },
+      { id: 'Recall Slip',    color: '#06b6d4', tip: 'You knew it but blanked — drill this card in Rapid Recall 2–3 times over the next 48 hours.' },
 
       { id: 'Time Pressure',  color: '#10b981', tip: 'Pacing bottleneck — practice timed samplex blocks and flag long vignettes early.' }
 
@@ -4404,17 +4496,17 @@
 
       dashboard: 'Dashboard',
 
-      study:     'Study Tracker (4-Tier)',
+      study:     'Study Tracker',
 
-      learnings: 'Learnings, Pearls & Active Recall',
+      learnings: 'Learnings & Pearls',
 
-      grades:    'Grades, What-If & Calibration',
+      grades:    'Grades & Calibration',
 
-      clerkship: 'Clerkship, Attendance & SBAR',
+      clerkship: 'Clerkship & Clearance',
 
       deadlines: 'Deadlines & Events',
 
-      sync:      'Google Sheets Sync, Email & PDF'
+      sync:      'GitHub Cloud Sync & PDF'
 
     };
 
@@ -4422,509 +4514,21 @@
 
     /* --------------------------------------------------------------------- */
 
-    /* HARDENED GOOGLE APPS SCRIPT TEMPLATE (Code.gs v2 — Full State Sync)   */
-
-    /* --------------------------------------------------------------------- */
-
-    const GAS_CODE_TEMPLATE = [
-
-      "/**",
-
-      " * MedOS v2 — Bulletproof Full-State Google Sheets Sync & Daily Email Briefing",
-
-      " * Syncs ALL tabs + a lossless chunked fullState snapshot in Meta.",
-
-      " * Hardened against Date cells, formula injection (+/-/=), empty tabs, and quotas.",
-
-      " */",
-
-      "const MEDOS_SCRIPT_VERSION = 'medos-v2';",
-
-      "const RECIPIENT_EMAIL = ''; // Optional: leave blank to auto-detect your Gmail",
-
-      "const TABS = ['StudySubjects', 'Transes', 'Learnings', 'Grades', 'Clerkship', 'Deadlines', 'Meta'];",
-
-      "",
-
-      "function getSpreadsheetSafe() {",
-
-      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
-
-      "  if (!ss) throw new Error('Open from a Google Sheet (Extensions > Apps Script).');",
-
-      "  TABS.forEach(t => { if (!ss.getSheetByName(t)) ss.insertSheet(t); });",
-
-      "  return ss;",
-
-      "}",
-
-      "",
-
-      "function normalizeDateStr(val, tz) {",
-
-      "  if (val === null || val === undefined || val === '') return '';",
-
-      "  const zone = tz || Session.getScriptTimeZone() || 'Asia/Manila';",
-
-      "  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {",
-
-      "    return Utilities.formatDate(val, zone, 'yyyy-MM-dd');",
-
-      "  }",
-
-      "  const s = String(val).trim();",
-
-      "  const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/);",
-
-      "  if (m) return m[1];",
-
-      "  const parsed = new Date(s);",
-
-      "  if (!isNaN(parsed.getTime())) return Utilities.formatDate(parsed, zone, 'yyyy-MM-dd');",
-
-      "  return s;",
-
-      "}",
-
-      "",
-
-      "function getDaysUntil(dateVal, tz) {",
-
-      "  const norm = normalizeDateStr(dateVal, tz);",
-
-      "  if (!norm || !/^\\d{4}-\\d{2}-\\d{2}$/.test(norm)) return null;",
-
-      "  const zone = tz || Session.getScriptTimeZone() || 'Asia/Manila';",
-
-      "  const todayStr = Utilities.formatDate(new Date(), zone, 'yyyy-MM-dd');",
-
-      "  const d1 = new Date(todayStr + 'T00:00:00Z');",
-
-      "  const d2 = new Date(norm + 'T00:00:00Z');",
-
-      "  return Math.round((d2.getTime() - d1.getTime()) / 86400000);",
-
-      "}",
-
-      "",
-
-      "function doGet() {",
-
-      "  try {",
-
-      "    const ss = getSpreadsheetSafe();",
-
-      "    const tz = Session.getScriptTimeZone();",
-
-      "    const data = {};",
-
-      "    TABS.forEach(t => { data[t] = readSheet(ss.getSheetByName(t), tz); });",
-
-      "    return ContentService.createTextOutput(JSON.stringify({",
-
-      "      status: 'ok',",
-
-      "      version: MEDOS_SCRIPT_VERSION,",
-
-      "      data: data",
-
-      "    })).setMimeType(ContentService.MimeType.JSON);",
-
-      "  } catch (err) {",
-
-      "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))",
-
-      "      .setMimeType(ContentService.MimeType.JSON);",
-
-      "  }",
-
-      "}",
-
-      "",
-
-      "function doPost(e) {",
-
-      "  try {",
-
-      "    if (!e || !e.postData || !e.postData.contents) {",
-
-      "      return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Empty POST body.' }))",
-
-      "        .setMimeType(ContentService.MimeType.JSON);",
-
-      "    }",
-
-      "    const ss = getSpreadsheetSafe();",
-
-      "    const body = JSON.parse(e.postData.contents);",
-
-      "    const counts = {};",
-
-      "    TABS.forEach(t => {",
-
-      "      if (Array.isArray(body[t])) {",
-
-      "        writeSheet(ss.getSheetByName(t), body[t]);",
-
-      "        counts[t] = body[t].length;",
-
-      "      }",
-
-      "    });",
-
-      "    SpreadsheetApp.flush();",
-
-      "    return ContentService.createTextOutput(JSON.stringify({",
-
-      "      status: 'synced',",
-
-      "      version: MEDOS_SCRIPT_VERSION,",
-
-      "      counts: counts,",
-
-      "      at: new Date().toISOString()",
-
-      "    })).setMimeType(ContentService.MimeType.JSON);",
-
-      "  } catch (err) {",
-
-      "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))",
-
-      "      .setMimeType(ContentService.MimeType.JSON);",
-
-      "  }",
-
-      "}",
-
-      "",
-
-      "// Legacy alias so older triggers named sendMedOSDigest never fail",
-
-      "function sendMedOSDigest() { return sendDailyDigest(); }",
-
-      "",
-
-      "// Run once in Apps Script editor to configure a clean 6:00 AM daily trigger",
-
-      "function setupDailyTrigger() {",
-
-      "  ScriptApp.getProjectTriggers().forEach(tr => {",
-
-      "    const fn = tr.getHandlerFunction();",
-
-      "    if (fn === 'sendDailyDigest' || fn === 'sendMedOSDigest') ScriptApp.deleteTrigger(tr);",
-
-      "  });",
-
-      "  ScriptApp.newTrigger('sendDailyDigest').timeBased().everyDays(1).atHour(6).create();",
-
-      "  Logger.log('Scheduled daily MedOS digest trigger for 6:00-7:00 AM.');",
-
-      "}",
-
-      "",
-
-      "function sendDailyDigest() {",
-
-      "  try {",
-
-      "    const ss = getSpreadsheetSafe();",
-
-      "    const tz = Session.getScriptTimeZone() || 'Asia/Manila';",
-
-      "    const email = (RECIPIENT_EMAIL || Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || '').trim();",
-
-      "    if (!email || MailApp.getRemainingDailyQuota() <= 0) return;",
-
-      "",
-
-      "    const todayStr = Utilities.formatDate(new Date(), tz, 'EEEE, MMM d, yyyy');",
-
-      "    const subjects = readSheet(ss.getSheetByName('StudySubjects'), tz).filter(s => s.module && String(s.archived) !== 'true');",
-
-      "    const transes = readSheet(ss.getSheetByName('Transes'), tz);",
-
-      "    const learnings = readSheet(ss.getSheetByName('Learnings'), tz);",
-
-      "    const deadlines = readSheet(ss.getSheetByName('Deadlines'), tz)",
-
-      "      .filter(d => String(d.done) !== 'true' && String(d.status) !== 'Done')",
-
-      "      .sort((a, b) => {",
-
-      "        const da = getDaysUntil(a.date, tz);",
-
-      "        const db = getDaysUntil(b.date, tz);",
-
-      "        return (da === null ? 9999 : da) - (db === null ? 9999 : db);",
-
-      "      });",
-
-      "",
-
-      "    const activeModKeys = new Set(subjects.map(s => String(s.subject || '') + '||' + String(s.module || '')));",
-
-      "    const activeTranses = transes.filter(t => activeModKeys.has(String(t.subject || '') + '||' + String(t.module || '')));",
-
-      "    const weakTranses = activeTranses.filter(t => t.confidence === 'Red' || t.confidence === 'Amber').slice(0, 6);",
-
-      "    const confusions = learnings.filter(l => l.tag === 'Confusion' && String(l.resolved) !== 'true');",
-
-      "    const pinned = learnings.filter(l => String(l.pinned) === 'true').slice(0, 4);",
-
-      "",
-
-      "    let pacingHtml = subjects.map(s => {",
-
-      "      const examNorm = normalizeDateStr(s.examDate, tz);",
-
-      "      const days = getDaysUntil(examNorm, tz);",
-
-      "      const modTranses = transes.filter(t => String(t.subject) === String(s.subject) && String(t.module) === String(s.module));",
-
-      "      const untouched = modTranses.filter(t => Number(t.pct || 0) === 0).length;",
-
-      "      const phase = days === null ? 'UNSCHEDULED' : days < 0 ? 'PAST EXAM' : days <= 3 ? 'FINAL SPRINT (' + days + 'd)' : days <= 10 ? 'CONSOLIDATION (' + days + 'd)' : 'COVERAGE (' + days + 'd)';",
-
-      "      const badgeColor = days !== null && days <= 3 ? '#f43f5e' : days !== null && days <= 10 ? '#f59e0b' : '#06b6d4';",
-
-      "      const burn = (days !== null && days > 0) ? (untouched > 0 ? (untouched / days).toFixed(2) + ' transes/day' : 'All transes started') : untouched + ' untouched';",
-
-      "      return '<tr><td style=\"padding:10px 12px;border-bottom:1px solid #e4e4e7;\">' +",
-
-      "        '<div style=\"font-weight:600;color:#18181b;font-size:13px;\">' + esc(s.subject) + ' — ' + esc(s.module) + '</div>' +",
-
-      "        '<div style=\"font-size:11px;color:#71717a;margin-top:2px;\">Exam: ' + esc(examNorm || 'TBD') + ' &bull; ' + burn + '</div></td>' +",
-
-      "        '<td style=\"padding:10px 12px;border-bottom:1px solid #e4e4e7;text-align:right;\">' +",
-
-      "        '<span style=\"display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;color:#fff;background:' + badgeColor + ';\">' + phase + '</span></td></tr>';",
-
-      "    }).join('') || '<tr><td style=\"padding:12px;color:#71717a;font-size:12px;\">No active modules logged yet.</td></tr>';",
-
-      "",
-
-      "    let queueHtml = weakTranses.map(t => {",
-
-      "      const col = t.confidence === 'Red' ? '#e11d48' : '#d97706';",
-
-      "      return '<tr><td style=\"padding:8px 12px;border-bottom:1px solid #f4f4f5;font-size:12px;color:#18181b;\">' +",
-
-      "        '<strong>' + esc(t.title) + '</strong><br><span style=\"color:#71717a;font-size:11px;\">' + esc(t.subject) + ' &rsaquo; ' + esc(t.module) + ' &bull; ' + esc(t.yield || 'Medium') + ' Yield</span></td>' +",
-
-      "        '<td style=\"padding:8px 12px;border-bottom:1px solid #f4f4f5;text-align:right;font-family:monospace;font-size:12px;\">' +",
-
-      "        '<span style=\"color:' + col + ';font-weight:700;\">' + esc(t.confidence) + '</span> (' + (Number(t.pct) || 0) + '%)</td></tr>';",
-
-      "    }).join('') || '<tr><td style=\"padding:12px;color:#71717a;font-size:12px;\">No Red or Amber transes queued.</td></tr>';",
-
-      "",
-
-      "    let dlHtml = deadlines.slice(0, 6).map(d => {",
-
-      "      const dNorm = normalizeDateStr(d.date, tz);",
-
-      "      const left = getDaysUntil(dNorm, tz);",
-
-      "      const badge = left === null ? '' : left < 0 ? Math.abs(left) + 'd OVERDUE' : left === 0 ? 'TODAY' : left + 'd LEFT';",
-
-      "      const bCol = left !== null && left <= 3 ? '#e11d48' : '#0284c7';",
-
-      "      const descLine = d.description ? '<div style=\"font-size:11px;color:#52525b;margin-top:4px;line-height:1.4;\">' + esc(d.description) + '</div>' : '';",
-
-      "      const metaLine = [dNorm, d.time || '', d.subject || '', d.status || 'To Do'].filter(Boolean).join(' &bull; ');",
-
-      "      return '<div style=\"padding:10px 12px;border-bottom:1px solid #f4f4f5;\">' +",
-
-      "        '<div style=\"display:flex;justify-content:space-between;align-items:center;\">' +",
-
-      "        '<span style=\"font-size:12px;color:#18181b;\"><strong>[' + esc(d.category || 'Event') + ']</strong> ' + esc(d.title) + '</span>' +",
-
-      "        (badge ? '<span style=\"font-family:monospace;font-size:10px;font-weight:700;color:' + bCol + ';\">' + badge + '</span>' : '') +",
-
-      "        '</div><div style=\"font-size:10px;color:#71717a;margin-top:2px;font-family:monospace;\">' + esc(metaLine) + '</div>' + descLine + '</div>';",
-
-      "    }).join('') || '<div style=\"padding:12px;font-size:12px;color:#71717a;\">No pending deadlines.</div>';",
-
-      "",
-
-      "    let pearlsHtml = [].concat(confusions.slice(0, 3), pinned).slice(0, 5).map(l => {",
-
-      "      const isConf = l.tag === 'Confusion';",
-
-      "      return '<div style=\"background:#f8fafc;border-left:3px solid ' + (isConf ? '#f59e0b' : '#10b981') + ';padding:10px 12px;margin-bottom:8px;border-radius:4px;\">' +",
-
-      "        '<div style=\"font-size:10px;font-weight:700;text-transform:uppercase;color:' + (isConf ? '#b45309' : '#047857') + ';\">' + esc(l.tag) + ' &bull; ' + esc(l.subject) + (l.breadcrumb ? ' (' + esc(l.breadcrumb) + ')' : '') + '</div>' +",
-
-      "        '<div style=\"font-size:12px;color:#18181b;margin-top:4px;line-height:1.45;\">' + esc(l.body) + '</div></div>';",
-
-      "    }).join('') || '<p style=\"font-size:12px;color:#71717a;\">No unresolved confusions or pinned pearls.</p>';",
-
-      "",
-
-      "    const htmlBody =",
-
-      "      '<div style=\"font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#f4f4f5;padding:24px 12px;\">' +",
-
-      "        '<div style=\"max-width:620px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7;\">' +",
-
-      "          '<div style=\"background:#09090b;padding:20px 24px;color:#ffffff;\">' +",
-
-      "            '<div style=\"font-family:monospace;font-size:11px;color:#22d3ee;letter-spacing:1px;text-transform:uppercase;\">MED.OS // DAILY CLINICAL &amp; STUDY BRIEFING</div>' +",
-
-      "            '<h1 style=\"margin:6px 0 0;font-size:20px;font-weight:700;\">Morning Action Plan</h1>' +",
-
-      "            '<div style=\"font-size:12px;color:#a1a1aa;margin-top:4px;\">' + todayStr + '</div>' +",
-
-      "          '</div><div style=\"padding:20px 24px;\">' +",
-
-      "            '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-bottom:20px;background:#fafafa;border:1px solid #e4e4e7;border-radius:8px;\"><tr>' +",
-
-      "              '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Active Modules</div><div style=\"font-size:18px;font-weight:700;color:#09090b;margin-top:2px;\">' + subjects.length + '</div></td>' +",
-
-      "              '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Focus Transes</div><div style=\"font-size:18px;font-weight:700;color:#d97706;margin-top:2px;\">' + weakTranses.length + '</div></td>' +",
-
-      "              '<td style=\"padding:12px;text-align:center;border-right:1px solid #e4e4e7;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Confusions</div><div style=\"font-size:18px;font-weight:700;color:#e11d48;margin-top:2px;\">' + confusions.length + '</div></td>' +",
-
-      "              '<td style=\"padding:12px;text-align:center;\"><div style=\"font-size:10px;color:#71717a;text-transform:uppercase;\">Deadlines</div><div style=\"font-size:18px;font-weight:700;color:#0284c7;margin-top:2px;\">' + deadlines.length + '</div></td>' +",
-
-      "            '</tr></table>' +",
-
-      "            '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#0284c7;margin:0 0 8px;\">1. Exam-Anchored Pacing</h2>' +",
-
-      "            '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e4e4e7;border-radius:8px;margin-bottom:20px;\">' + pacingHtml + '</table>' +",
-
-      "            '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#d97706;margin:0 0 8px;\">2. Priority Review Queue (Red / Amber)</h2>' +",
-
-      "            '<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e4e4e7;border-radius:8px;margin-bottom:20px;\">' + queueHtml + '</table>' +",
-
-      "            '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#e11d48;margin:0 0 8px;\">3. Upcoming Deadlines &amp; Events</h2>' +",
-
-      "            '<div style=\"border:1px solid #e4e4e7;border-radius:8px;margin-bottom:20px;\">' + dlHtml + '</div>' +",
-
-      "            '<h2 style=\"font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#059669;margin:0 0 8px;\">4. Unresolved Confusions &amp; High-Yield Pearls</h2>' + pearlsHtml +",
-
-      "          '</div><div style=\"background:#fafafa;border-top:1px solid #e4e4e7;padding:12px 24px;font-size:11px;color:#71717a;text-align:center;\">Generated automatically by MedOS &bull; Synced with Google Sheets</div>' +",
-
-      "        '</div></div>';",
-
-      "",
-
-      "    MailApp.sendEmail({",
-
-      "      to: email,",
-
-      "      subject: 'MedOS Daily Briefing — ' + todayStr + ' (' + deadlines.length + ' Deadlines · ' + confusions.length + ' Confusions)',",
-
-      "      htmlBody: htmlBody,",
-
-      "      body: 'MedOS Daily Briefing (' + todayStr + '): ' + subjects.length + ' active modules, ' + deadlines.length + ' deadlines, ' + confusions.length + ' confusions.'",
-
-      "    });",
-
-      "  } catch (err) {",
-
-      "    Logger.log('sendDailyDigest error: ' + err);",
-
-      "  }",
-
-      "}",
-
-      "",
-
-      "function esc(v) {",
-
-      "  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');",
-
-      "}",
-
-      "",
-
-      "function readSheet(sh, tz) {",
-
-      "  if (!sh) return [];",
-
-      "  const v = sh.getDataRange().getValues();",
-
-      "  if (v.length <= 1) return [];",
-
-      "  const h = v[0].map(k => String(k || '').trim());",
-
-      "  return v.slice(1).filter(r => r.some(c => c !== '' && c !== null)).map(r => {",
-
-      "    const o = {};",
-
-      "    h.forEach((k, i) => {",
-
-      "      if (!k) return;",
-
-      "      const cell = r[i];",
-
-      "      o[k] = (Object.prototype.toString.call(cell) === '[object Date]') ? normalizeDateStr(cell, tz) : cell;",
-
-      "    });",
-
-      "    return o;",
-
-      "  });",
-
-      "}",
-
-      "",
-
-      "function writeSheet(sh, rows) {",
-
-      "  sh.clearContents();",
-
-      "  if (!rows || !rows.length) return;",
-
-      "  const keySet = new Set();",
-
-      "  rows.forEach(r => Object.keys(r || {}).forEach(k => keySet.add(k)));",
-
-      "  const h = Array.from(keySet);",
-
-      "  const matrix = [h];",
-
-      "  rows.forEach(r => {",
-
-      "    matrix.push(h.map(k => {",
-
-      "      const val = r[k];",
-
-      "      if (val === null || val === undefined) return '';",
-
-      "      const str = (typeof val === 'object') ? JSON.stringify(val) : String(val);",
-
-      "      // Prevent Sheets from turning dates or medical notes (+, -, =) into Dates/Formulas",
-
-      "      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(str) || /^[=+\\-@]/.test(str)) return \"'\" + str;",
-
-      "      return (typeof val === 'number' || typeof val === 'boolean') ? val : str;",
-
-      "    }));",
-
-      "  });",
-
-      "  sh.getRange(1, 1, matrix.length, h.length).setValues(matrix);",
-
-      "}"
-
-    ].join("\n");
-
-
-
-    /* --------------------------------------------------------------------- */
-
-    /* RUNTIME VARIABLES & CLEAN DEFAULT STATE (ZERO PRE-DATA)               */
+    /* RUNTIME VARIABLES                                                     */
 
     /* --------------------------------------------------------------------- */
 
     let state = null;
 
+    let ghConfig = { owner: '', repo: '', branch: 'main', path: 'medos-data.json', token: '' };
+
+    let ghLastSha = '';
+
+
+
     let selectedSubjectId = '';
 
-    let selectedModuleId = '';
+    let selectedModuleId  = '';
 
     let activeDrawerContext = null;
 
@@ -4934,25 +4538,29 @@
 
     let archivedRailOpen = false;
 
+
+
     let learningQuickFilter = { pinned: false, unresolved: false };
 
     let openFollowUpId = null;
 
     let mistakeAnalyticsOpen = false;
 
-    let deadlineFilter = 'ALL';
+    let mistakeChartInstance = null;
 
-    let makeupFilter = 'ALL';
-
-    let currentPrintTemplate = 'logbook';
+    let drillState = { queue: [], index: 0, flipped: false, gotIt: 0, shaky: 0, totalInitial: 0 };
 
 
 
     let gradesChartInstance = null;
 
-    let mistakeChartInstance = null;
-
     let calibrationChartInstance = null;
+
+    let makeupFilter = 'ALL';
+
+    let deadlineFilter = 'ALL';
+
+    let currentPrintTemplate = 'logbook';
 
 
 
@@ -4962,25 +4570,29 @@
 
     let hasUnsyncedChanges = false;
 
-    let autoSyncTimer = null;
-
     let offlinePendingPush = false;
+
+    let autoSyncTimer = null;
 
     let lastHiddenAt = 0;
 
 
 
-    let drillState = { queue: [], index: 0, flipped: false, gotIt: 0, shaky: 0, totalInitial: 0 };
-
-    let focusTimerDurationSec = 25 * 60;
+    let focusTimerDurationSec  = 25 * 60;
 
     let focusTimerRemainingSec = 25 * 60;
 
     let focusTimerInterval = null;
 
-    let focusTimerRunning = false;
+    let focusTimerRunning  = false;
 
 
+
+    /* --------------------------------------------------------------------- */
+
+    /* CLEAN DEFAULT STATE (ZERO PRE-POPULATED DATA)                         */
+
+    /* --------------------------------------------------------------------- */
 
     function getDefaultState() {
 
@@ -4991,8 +4603,6 @@
       return {
 
         privacyMode: false,
-
-        gasUrl: '',
 
         shiftStatus: 'PRE',
 
@@ -5022,7 +4632,7 @@
 
         deadlines: [],
 
-        wardPatients: [], // Local-only de-identified scratchpad (never pushed to Sheets)
+        wardPatients: [], // Strictly local-only (never committed to GitHub)
 
         heatmap: heatmap
 
@@ -5034,29 +4644,127 @@
 
     /* --------------------------------------------------------------------- */
 
-    /* CORE UTILITIES, DATE MATH & PERSISTENT STATE ENGINE                   */
+    /* PERSISTENT LOCAL GITHUB CONFIG + PRIVATE #HASH MOBILE AUTO-LINK       */
 
     /* --------------------------------------------------------------------- */
 
-    function formatDateISO(d) {
+    function isGitHubConfigured() {
 
-      const y = d.getFullYear();
-
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-
-      const day = String(d.getDate()).padStart(2, '0');
-
-      return `${y}-${m}-${day}`;
+      return Boolean(ghConfig && ghConfig.owner && ghConfig.repo && ghConfig.token);
 
     }
 
 
 
-    function offsetISO(days) {
+    function saveGitHubConfigLocal(cfg) {
+
+      ghConfig = {
+
+        owner:  String(cfg.owner  || '').trim(),
+
+        repo:   String(cfg.repo   || '').trim(),
+
+        branch: String(cfg.branch || 'main').trim() || 'main',
+
+        path:   String(cfg.path   || 'medos-data.json').trim().replace(/^\/+/, '') || 'medos-data.json',
+
+        token:  String(cfg.token  || '').trim()
+
+      };
+
+      try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig)); } catch (e) {}
+
+    }
+
+
+
+    function loadGitHubConfig() {
+
+      let saved = null;
+
+      try {
+
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+
+        if (raw) saved = JSON.parse(raw);
+
+      } catch (e) {}
+
+
+
+      if (saved && typeof saved === 'object') {
+
+        ghConfig = {
+
+          owner:  String(saved.owner  || '').trim(),
+
+          repo:   String(saved.repo   || '').trim(),
+
+          branch: String(saved.branch || 'main').trim() || 'main',
+
+          path:   String(saved.path   || 'medos-data.json').trim() || 'medos-data.json',
+
+          token:  String(saved.token  || '').trim()
+
+        };
+
+      }
+
+
+
+      // Auto-import private mobile link from URL #ghConfig=... (hash never hits server logs)
+
+      try {
+
+        const hash = window.location.hash || '';
+
+        const match = hash.match(/ghConfig=([^&]+)/);
+
+        if (match && match[1]) {
+
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(match[1])))));
+
+          if (decoded && decoded.owner && decoded.repo && decoded.token) {
+
+            saveGitHubConfigLocal(decoded);
+
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+
+          }
+
+        }
+
+      } catch (e) {}
+
+    }
+
+
+
+    /* --------------------------------------------------------------------- */
+
+    /* STATE LOAD / SAVE & CORE UTILITIES                                    */
+
+    /* --------------------------------------------------------------------- */
+
+    function formatDateISO(dateObj) {
+
+      const y = dateObj.getFullYear();
+
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+
+      const d = String(dateObj.getDate()).padStart(2, '0');
+
+      return `${y}-${m}-${d}`;
+
+    }
+
+
+
+    function offsetISO(daysOffset) {
 
       const d = new Date();
 
-      d.setDate(d.getDate() + days);
+      d.setDate(d.getDate() + daysOffset);
 
       return formatDateISO(d);
 
@@ -5066,47 +4774,9 @@
 
     function formatTimestamp() {
 
-      const now = new Date();
+      const n = new Date();
 
-      return `${formatDateISO(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    }
-
-
-
-    function daysUntil(dateStr) {
-
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(String(dateStr))) return null;
-
-      const today = new Date();
-
-      today.setHours(0, 0, 0, 0);
-
-      const target = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
-
-      if (isNaN(target.getTime())) return null;
-
-      return Math.round((target - today) / 86400000);
-
-    }
-
-
-
-    function getCountdownBadge(dateStr) {
-
-      const diff = daysUntil(dateStr);
-
-      if (diff === null) return { label: 'TBD', short: 'TBD', cls: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
-
-      if (diff < 0)  return { label: `${Math.abs(diff)}d OVERDUE`, short: 'Overdue', cls: 'bg-rose-500/20 text-rose-400 border-rose-500/40' };
-
-      if (diff === 0) return { label: 'DUE TODAY', short: 'Today', cls: 'bg-amber-500/20 text-amber-400 border-amber-500/40' };
-
-      if (diff <= 3) return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
-
-      if (diff <= 7) return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' };
-
-      return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
+      return `${formatDateISO(n)} ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
 
     }
 
@@ -5162,7 +4832,7 @@
 
       ta.select();
 
-      try { document.execCommand('copy'); } catch (e) {}
+      document.execCommand('copy');
 
       document.body.removeChild(ta);
 
@@ -5170,13 +4840,13 @@
 
 
 
-    function showToast(msg, type = 'info') {
+    function showToast(message, type = 'info') {
 
-      const box = document.getElementById('toast-container');
+      const container = document.getElementById('toast-container');
 
-      if (!box) return;
+      if (!container) return;
 
-      const el = document.createElement('div');
+      const toast = document.createElement('div');
 
       const accent = type === 'success' ? 'border-emerald-500/50 text-emerald-300'
 
@@ -5184,19 +4854,19 @@
 
                    : 'border-cyan-500/50 text-cyan-300';
 
-      const icon = type === 'success' ? 'fa-circle-check text-emerald-400'
+      const icon   = type === 'success' ? 'fa-circle-check text-emerald-400'
 
-                 : type === 'error'   ? 'fa-triangle-exclamation text-rose-400'
+                   : type === 'error'   ? 'fa-triangle-exclamation text-rose-400'
 
-                 : 'fa-circle-info text-cyan-400';
+                   : 'fa-circle-info text-cyan-400';
 
-      el.className = `pointer-events-auto bg-cardbg border ${accent} px-4 py-2.5 rounded-xl shadow-2xl font-mono text-xs flex items-center gap-2.5 transition-opacity`;
+      toast.className = `pointer-events-auto bg-cardbg border ${accent} px-4 py-2.5 rounded-lg shadow-2xl font-mono text-xs flex items-center gap-2.5 transition-all`;
 
-      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(msg)}</span>`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(message)}</span>`;
 
-      box.appendChild(el);
+      container.appendChild(toast);
 
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3000);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 220); }, 3200);
 
     }
 
@@ -5208,37 +4878,41 @@
 
 
 
-    function switchTab(tabId) {
-
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
-
-      document.getElementById(`nav-${tabId}`)?.classList.add('active');
-
-      document.getElementById('header-title').textContent = TAB_TITLES[tabId] || 'MedOS';
-
-      toggleMobileSidebar(false);
-
-      if (tabId === 'grades') { renderGradesChart(); renderCalibrationChart(); }
-
-      if (tabId === 'learnings' && mistakeAnalyticsOpen) renderMistakeAnalytics();
-
-    }
-
-
-
     function toggleMobileSidebar(open) {
 
       const sb = document.getElementById('sidebar');
 
       const bd = document.getElementById('mobile-backdrop');
 
-      if (open) { sb?.classList.remove('-translate-x-full'); bd?.classList.remove('hidden'); }
+      if (!sb || !bd) return;
 
-      else      { sb?.classList.add('-translate-x-full');    bd?.classList.add('hidden'); }
+      sb.classList.toggle('-translate-x-full', !open);
+
+      bd.classList.toggle('hidden', !open);
+
+    }
+
+
+
+    function switchTab(tabId) {
+
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+
+      document.getElementById(`nav-${tabId}`)?.classList.add('active');
+
+      const titleEl = document.getElementById('header-title');
+
+      if (titleEl) titleEl.textContent = TAB_TITLES[tabId] || 'MedOS';
+
+      toggleMobileSidebar(false);
+
+      if (tabId === 'grades') { renderGradesChart(); renderCalibrationChart(); }
+
+      if (tabId === 'learnings' && mistakeAnalyticsOpen) renderMistakeAnalytics();
 
     }
 
@@ -5268,55 +4942,45 @@
 
     function applyPrivacyMode() {
 
-      const on = Boolean(state?.privacyMode);
+      const icon  = document.getElementById('privacy-icon');
 
-      document.body.classList.toggle('privacy-active', on);
+      const label = document.getElementById('privacy-label');
 
-      const icon = document.getElementById('privacy-icon');
+      if (state.privacyMode) {
 
-      const lbl  = document.getElementById('privacy-label');
+        document.body.classList.add('privacy-active');
 
-      if (icon) icon.className = on ? 'fa-solid fa-eye text-cyan-400' : 'fa-solid fa-eye-slash text-amber-400';
+        if (icon)  icon.className = 'fa-solid fa-eye text-cyan-400';
 
-      if (lbl)  lbl.textContent = on ? 'Privacy: ON' : 'Privacy: OFF';
+        if (label) label.textContent = 'Privacy: ON';
+
+      } else {
+
+        document.body.classList.remove('privacy-active');
+
+        if (icon)  icon.className = 'fa-solid fa-eye-slash text-amber-400';
+
+        if (label) label.textContent = 'Privacy: OFF';
+
+      }
 
     }
 
 
 
-    function resolvePersistentGasUrl() {
+    function saveState(markUnsynced = true) {
 
-      try {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 
-        const params = new URLSearchParams(window.location.search);
+      if (markUnsynced && isGitHubConfigured()) {
 
-        const fromUrl = (params.get('gasUrl') || '').trim();
+        hasUnsyncedChanges = true;
 
-        if (fromUrl) {
+        if (typeof updateSyncPillUI === 'function') updateSyncPillUI();
 
-          localStorage.setItem(GAS_URL_PERSIST_KEY, fromUrl);
+        if (typeof scheduleAutoSyncPush === 'function') scheduleAutoSyncPush();
 
-          if (window.history && window.history.replaceState) {
-
-            params.delete('gasUrl');
-
-            const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
-
-            window.history.replaceState({}, '', clean);
-
-          }
-
-          return fromUrl;
-
-        }
-
-        const stored = (localStorage.getItem(GAS_URL_PERSIST_KEY) || '').trim();
-
-        if (stored) return stored;
-
-      } catch (e) {}
-
-      return (DEFAULT_GAS_URL || '').trim();
+      }
 
     }
 
@@ -5324,7 +4988,7 @@
 
     function loadState() {
 
-      const savedUrl = resolvePersistentGasUrl();
+      loadGitHubConfig();
 
       try {
 
@@ -5342,29 +5006,29 @@
 
 
 
-      // Normalize all state collections safely
+      state.studySubjects     = Array.isArray(state.studySubjects)     ? state.studySubjects     : [];
 
-      const arrKeys = [
+      state.learnings         = Array.isArray(state.learnings)         ? state.learnings         : [];
 
-        'studySubjects', 'learnings', 'gradeSubjects', 'examCalibrations',
+      state.gradeSubjects     = Array.isArray(state.gradeSubjects)     ? state.gradeSubjects     : [];
 
-        'rotations', 'procedures', 'attendanceRecords', 'makeupDuties',
+      state.examCalibrations  = Array.isArray(state.examCalibrations)  ? state.examCalibrations  : [];
 
-        'deadlines', 'wardPatients'
+      state.rotations         = Array.isArray(state.rotations)         ? state.rotations         : [];
 
-      ];
+      state.procedures        = Array.isArray(state.procedures)        ? state.procedures        : [];
 
-      arrKeys.forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
+      state.attendanceRecords = Array.isArray(state.attendanceRecords) ? state.attendanceRecords : [];
 
+      state.makeupDuties      = Array.isArray(state.makeupDuties)      ? state.makeupDuties      : [];
 
+      state.deadlines         = Array.isArray(state.deadlines)         ? state.deadlines         : [];
 
-      state.passingThreshold = Number(state.passingThreshold) || 80;
+      state.wardPatients      = Array.isArray(state.wardPatients)      ? state.wardPatients      : [];
 
-      state.weeklyDutyHours  = Number(state.weeklyDutyHours) || 0;
+      state.passingThreshold  = Number(state.passingThreshold) || 80;
 
-      state.shiftStatus      = state.shiftStatus || 'PRE';
-
-      state.dutyAnchorDate   = state.dutyAnchorDate || '';
+      state.dutyAnchorDate    = state.dutyAnchorDate || '';
 
       if (!state.heatmap || typeof state.heatmap !== 'object') {
 
@@ -5376,27 +5040,31 @@
 
 
 
-      if (savedUrl && !state.gasUrl) state.gasUrl = savedUrl;
+      state.deadlines = state.deadlines.map(d => ({
 
-      else if (state.gasUrl) { try { localStorage.setItem(GAS_URL_PERSIST_KEY, state.gasUrl); } catch (e) {} }
+        ...d,
+
+        status: d.status || (d.done ? 'Done' : 'To Do'),
+
+        done: d.status ? d.status === 'Done' : Boolean(d.done),
+
+        description: d.description || '',
+
+        time: d.time || '',
+
+        subject: d.subject || '',
+
+        link: d.link || ''
+
+      }));
 
 
 
-      const firstActive = getAllModules().find(m => !m.mod.archived);
+      const firstActive = getAllModules().find(m => !m.mod.archived) || getAllModules()[0];
 
-      if (firstActive) {
+      selectedSubjectId = firstActive ? firstActive.sub.id : (state.studySubjects[0]?.id || '');
 
-        selectedSubjectId = firstActive.sub.id;
-
-        selectedModuleId  = firstActive.mod.id;
-
-      } else {
-
-        selectedSubjectId = state.studySubjects[0]?.id || '';
-
-        selectedModuleId  = state.studySubjects[0]?.modules?.[0]?.id || '';
-
-      }
+      selectedModuleId  = firstActive ? firstActive.mod.id : '';
 
       if (!state.activeRotationId && state.rotations.length) state.activeRotationId = state.rotations[0].id;
 
@@ -5404,43 +5072,43 @@
 
 
 
-    function saveState(markUnsynced = true) {
+    /* --------------------------------------------------------------------- */
 
-      try {
+    /* SHARED DOMAIN MATH & FORMATTING HELPERS                               */
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    /* --------------------------------------------------------------------- */
 
-        if (state.gasUrl) localStorage.setItem(GAS_URL_PERSIST_KEY, state.gasUrl);
+    function daysUntil(dateStr) {
 
-        if (markUnsynced && state.gasUrl) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).slice(0, 10))) return null;
 
-          hasUnsyncedChanges = true;
+      const today = new Date();
 
-          updateSyncPillUI();
+      today.setHours(0, 0, 0, 0);
 
-          scheduleAutoSyncPush();
+      const target = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
 
-        }
-
-      } catch (e) {}
+      return Math.round((target - today) / 86400000);
 
     }
 
 
 
-    /* Domain Math & Collection Helpers */
+    function getCountdownBadge(dateStr) {
 
-    function getAllModules() {
+      const diff = daysUntil(dateStr);
 
-      const out = [];
+      if (diff === null) return { label: 'TBD', short: 'TBD', cls: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
 
-      (state.studySubjects || []).forEach(sub => {
+      if (diff < 0)  return { label: `${Math.abs(diff)}d OVERDUE`, short: 'Overdue', cls: 'bg-rose-500/20 text-rose-400 border-rose-500/40' };
 
-        (sub.modules || []).forEach(mod => out.push({ sub, mod }));
+      if (diff === 0) return { label: 'TODAY', short: 'Today', cls: 'bg-amber-500/20 text-amber-400 border-amber-500/40' };
 
-      });
+      if (diff <= 3) return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
 
-      return out;
+      if (diff <= 7) return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' };
+
+      return { label: `${diff}d LEFT`, short: `${diff}d`, cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
 
     }
 
@@ -5458,61 +5126,79 @@
 
 
 
+    function getAllModules() {
+
+      const out = [];
+
+      (state.studySubjects || []).forEach(sub => {
+
+        (sub.modules || []).forEach(mod => out.push({ sub, mod }));
+
+      });
+
+      return out;
+
+    }
+
+
+
     function getModuleMetrics(mod) {
 
       const transes = mod?.transes || [];
 
       const total = transes.length;
 
-      const green = transes.filter(t => t.confidence === 'Green').length;
-
-      const amber = transes.filter(t => t.confidence === 'Amber').length;
-
-      const red   = transes.filter(t => t.confidence !== 'Green' && t.confidence !== 'Amber').length;
-
       const untouched = transes.filter(t => getTransPct(t) === 0).length;
 
       const checklistPct = total ? Math.round(transes.reduce((a, t) => a + getTransPct(t), 0) / total) : 0;
 
+      const green = transes.filter(t => t.confidence === 'Green').length;
+
+      const amber = transes.filter(t => t.confidence === 'Amber').length;
+
+      const red   = total - green - amber;
+
       const greenPct = total ? Math.round((green / total) * 100) : 0;
 
-      const confScore = total ? (((green * 100) + (amber * 50)) / total) : 0;
+      const confScore = total ? ((green * 100) + (amber * 50)) / total : 0;
 
       const readiness = total ? Math.round((checklistPct * 0.6) + (confScore * 0.4)) : 0;
 
 
 
-      const d = daysUntil(mod?.examDate);
+      const dLeft = daysUntil(mod?.examDate);
 
       let phase = 'UNSCHEDULED', phaseCls = 'bg-zinc-800 text-zinc-400 border-zinc-700', phaseOrder = 3;
 
       if (mod?.archived) {
 
-        phase = 'ARCHIVED'; phaseCls = 'bg-zinc-800 text-zinc-400 border-zinc-700'; phaseOrder = 4;
+        phase = 'ARCHIVED'; phaseCls = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'; phaseOrder = 4;
 
-      } else if (d !== null) {
+      } else if (dLeft !== null) {
 
-        if (d < 0)       { phase = 'PAST EXAM';                phaseCls = 'bg-rose-500/20 text-rose-400 border-rose-500/40'; phaseOrder = 0; }
+        if (dLeft < 0)      { phase = 'PAST EXAM'; phaseCls = 'bg-zinc-800 text-zinc-400 border-zinc-700'; phaseOrder = 3; }
 
-        else if (d <= 3) { phase = `FINAL SPRINT (${d}d)`;     phaseCls = 'bg-rose-500/15 text-rose-400 border-rose-500/30'; phaseOrder = 0; }
+        else if (dLeft <= 3){ phase = `FINAL SPRINT (${dLeft}d)`; phaseCls = 'bg-rose-500/15 text-rose-400 border-rose-500/30'; phaseOrder = 0; }
 
-        else if (d <= 10){ phase = `CONSOLIDATION (${d}d)`;    phaseCls = 'bg-amber-500/15 text-amber-400 border-amber-500/30'; phaseOrder = 1; }
+        else if (dLeft <= 10){phase = `CONSOLIDATION (${dLeft}d)`; phaseCls = 'bg-amber-500/15 text-amber-400 border-amber-500/30'; phaseOrder = 1; }
 
-        else             { phase = `COVERAGE (${d}d)`;         phaseCls = 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'; phaseOrder = 2; }
+        else                { phase = `COVERAGE (${dLeft}d)`; phaseCls = 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'; phaseOrder = 2; }
 
       }
 
 
 
-      const burnRate = (d !== null && d > 0)
+      const burnRate = !total ? '0 transes'
 
-        ? (untouched > 0 ? `${(untouched / d).toFixed(1)} transes/day` : 'All transes started')
+        : (dLeft !== null && dLeft > 0)
 
-        : `${untouched} untouched`;
+          ? (untouched > 0 ? `${(untouched / dLeft).toFixed(2)} transes/day` : 'All started')
+
+          : `${untouched} untouched`;
 
 
 
-      return { total, green, amber, red, untouched, checklistPct, greenPct, readiness, daysLeft: d, phase, phaseCls, phaseOrder, burnRate };
+      return { total, untouched, checklistPct, green, amber, red, greenPct, readiness, daysLeft: dLeft, phase, phaseCls, phaseOrder, burnRate };
 
     }
 
@@ -5534,19 +5220,19 @@
 
     function computeAttendanceMetrics(rec) {
 
-      const total = Math.max(0.5, Number(rec.total) || 1);
+      const total     = Math.max(0.5, Number(rec.total) || 1);
 
-      const absent = Math.max(0, Number(rec.absent) || 0);
+      const absent    = Math.max(0, Number(rec.absent) || 0);
 
       const cutoffPct = Math.max(1, Math.min(100, Number(rec.cutoffPct) || 20));
 
       const maxAllowed = Math.round(((total * cutoffPct) / 100) * 10) / 10;
 
-      const absentPct = Math.round(((absent / total) * 100) * 10) / 10;
+      const absentPct  = Math.round(((absent / total) * 100) * 10) / 10;
 
-      const remaining = Math.round((maxAllowed - absent) * 10) / 10;
+      const remaining  = Math.round((maxAllowed - absent) * 10) / 10;
 
-      const ratio = maxAllowed > 0 ? (absent / maxAllowed) : 1;
+      const ratio      = maxAllowed > 0 ? (absent / maxAllowed) : 1;
 
 
 
@@ -5588,17 +5274,15 @@
 
       (state.gradeSubjects || []).forEach(g => g.name && set.add(g.name));
 
-      (state.rotations || []).forEach(r => r.name && set.add(r.name));
+      (state.rotations     || []).forEach(r => r.name && set.add(r.name));
 
-      (state.learnings || []).forEach(l => l.subject && set.add(l.subject));
+      (state.learnings     || []).forEach(l => l.subject && set.add(l.subject));
 
       set.add('General');
 
       return Array.from(set);
 
     }
-
-
 
 
 
@@ -9929,7 +9613,6 @@
     }
 
 
- 
 
 
     /* --------------------------------------------------------------------- */
@@ -10478,7 +10161,7 @@
 
       });
 
-      if (!silent) { saveState(); renderAll(); showToast('Makeup pushed to Deadlines & Email Briefing!', 'success'); }
+      if (!silent) { saveState(); renderAll(); showToast('Makeup pushed to Deadlines!', 'success'); }
 
     }
 
@@ -11440,9 +11123,667 @@
 
     /* --------------------------------------------------------------------- */
 
-    /* SECTION 7: FULL-STATE GOOGLE SHEETS v2 SYNC, AUTO-SYNC & EMAIL        */
+    /* SECTION 7: GITHUB REPOSITORY CLOUD SYNC ENGINE (100% FULL STATE)      */
 
     /* --------------------------------------------------------------------- */
+
+    function utf8ToBase64(str) {
+
+      const bytes = new TextEncoder().encode(str);
+
+      let bin = '';
+
+      const CHUNK = 0x8000;
+
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+
+      }
+
+      return btoa(bin);
+
+    }
+
+
+
+    function base64ToUtf8(b64) {
+
+      const clean = String(b64 || '').replace(/\s+/g, '');
+
+      const bin = atob(clean);
+
+      const bytes = new Uint8Array(bin.length);
+
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+      return new TextDecoder().decode(bytes);
+
+    }
+
+
+
+    function getGitHubApiBase() {
+
+      const owner = encodeURIComponent(ghConfig.owner);
+
+      const repo  = encodeURIComponent(ghConfig.repo);
+
+      const path  = ghConfig.path.split('/').map(encodeURIComponent).join('/');
+
+      return {
+
+        repoUrl: `https://api.github.com/repos/${owner}/${repo}`,
+
+        contentsUrl: `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+
+        blobUrl: sha => `https://api.github.com/repos/${owner}/${repo}/git/blobs/${encodeURIComponent(sha)}`
+
+      };
+
+    }
+
+
+
+    function getGitHubHeaders(withJson = false) {
+
+      const h = {
+
+        'Authorization': `Bearer ${ghConfig.token}`,
+
+        'Accept': 'application/vnd.github+json',
+
+        'X-GitHub-Api-Version': '2022-11-28'
+
+      };
+
+      if (withJson) h['Content-Type'] = 'application/json';
+
+      return h;
+
+    }
+
+
+
+    function buildCloudSnapshot() {
+
+      const totalModules = getAllModules().length;
+
+      const totalTranses = getAllModules().reduce((a, x) => a + (x.mod.transes || []).length, 0);
+
+      return {
+
+        schema: 'medos-github-v1',
+
+        savedAt: new Date().toISOString(),
+
+        stats: {
+
+          subjects: (state.studySubjects || []).length,
+
+          modules: totalModules,
+
+          transes: totalTranses,
+
+          learnings: (state.learnings || []).length,
+
+          grades: (state.gradeSubjects || []).length,
+
+          calibrations: (state.examCalibrations || []).length,
+
+          rotations: (state.rotations || []).length,
+
+          procedures: (state.procedures || []).length,
+
+          attendance: (state.attendanceRecords || []).length,
+
+          makeups: (state.makeupDuties || []).length,
+
+          deadlines: (state.deadlines || []).length
+
+        },
+
+        data: {
+
+          shiftStatus: state.shiftStatus || 'PRE',
+
+          weeklyDutyHours: Number(state.weeklyDutyHours || 0),
+
+          activeRotationId: state.activeRotationId || '',
+
+          passingThreshold: Number(state.passingThreshold || 80),
+
+          dutyAnchorDate: state.dutyAnchorDate || '',
+
+          studySubjects: state.studySubjects || [],
+
+          learnings: state.learnings || [],
+
+          gradeSubjects: state.gradeSubjects || [],
+
+          examCalibrations: state.examCalibrations || [],
+
+          rotations: state.rotations || [],
+
+          procedures: state.procedures || [],
+
+          attendanceRecords: state.attendanceRecords || [],
+
+          makeupDuties: state.makeupDuties || [],
+
+          deadlines: state.deadlines || [],
+
+          heatmap: state.heatmap || {}
+
+          // wardPatients is intentionally omitted to remain strictly local-only
+
+        }
+
+      };
+
+    }
+
+
+
+    function toggleGhTokenVisibility() {
+
+      const inp = document.getElementById('gh-token-input');
+
+      const eye = document.getElementById('gh-token-eye');
+
+      if (!inp) return;
+
+      const show = inp.type === 'password';
+
+      inp.type = show ? 'text' : 'password';
+
+      if (eye) eye.className = show ? 'fa-solid fa-eye-slash text-cyan-400' : 'fa-solid fa-eye';
+
+    }
+
+
+
+    function saveGitHubConfig() {
+
+      const owner  = (document.getElementById('gh-owner-input')?.value  || '').trim();
+
+      const repo   = (document.getElementById('gh-repo-input')?.value   || '').trim();
+
+      const branch = (document.getElementById('gh-branch-input')?.value || 'main').trim() || 'main';
+
+      const path   = (document.getElementById('gh-path-input')?.value   || 'medos-data.json').trim().replace(/^\/+/, '') || 'medos-data.json';
+
+      const token  = (document.getElementById('gh-token-input')?.value  || '').trim();
+
+
+
+      if (!owner || !repo || !token) {
+
+        showToast('Enter GitHub Username, Repository Name, and Personal Access Token.', 'error');
+
+        return;
+
+      }
+
+
+
+      saveGitHubConfigLocal({ owner, repo, branch, path, token });
+
+      ghLastSha = '';
+
+      renderSyncTab();
+
+      const box = document.getElementById('sync-status-box');
+
+      if (box) box.textContent = `[SAVED] Linked to ${owner}/${repo} (${branch}:${path}). Tap Test Connection, Push ALL, or Pull ALL.`;
+
+      showToast(`Saved GitHub config for ${owner}/${repo}!`, 'success');
+
+    }
+
+
+
+    function clearGitHubConfig() {
+
+      ghConfig = { owner: '', repo: '', branch: 'main', path: 'medos-data.json', token: '' };
+
+      ghLastSha = '';
+
+      hasUnsyncedChanges = false;
+
+      offlinePendingPush = false;
+
+      try { localStorage.removeItem(GH_CONFIG_KEY); } catch (e) {}
+
+      renderSyncTab();
+
+      const box = document.getElementById('sync-status-box');
+
+      if (box) box.textContent = '[DISCONNECTED] Cleared GitHub token from this browser. Local data remains intact.';
+
+      showToast('GitHub token forgotten on this device.', 'info');
+
+    }
+
+
+
+    function copyGitHubMobileLink() {
+
+      if (!isGitHubConfigured()) {
+
+        showToast('Save your GitHub Username, Repo, and Token first.', 'error');
+
+        return;
+
+      }
+
+      const payload = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ghConfig)))));
+
+      const base = window.location.origin + window.location.pathname;
+
+      copyText(`${base}#ghConfig=${payload}`);
+
+      showToast('Copied private Mobile Link! Open on your phone/iPad to auto-connect & pull.', 'success');
+
+    }
+
+
+
+    async function testGitHubConnection() {
+
+      if (!isGitHubConfigured()) {
+
+        showToast('Save your GitHub config first.', 'error');
+
+        return;
+
+      }
+
+      const box = document.getElementById('sync-status-box');
+
+      if (box) box.textContent = `[TESTING] Checking access to ${ghConfig.owner}/${ghConfig.repo}...`;
+
+      try {
+
+        const api = getGitHubApiBase();
+
+        const res = await fetch(`${api.repoUrl}?t=${Date.now()}`, {
+
+          headers: getGitHubHeaders(false),
+
+          cache: 'no-store'
+
+        });
+
+        if (!res.ok) {
+
+          const err = await res.json().catch(() => ({}));
+
+          throw new Error(err.message || `HTTP ${res.status}`);
+
+        }
+
+        const info = await res.json();
+
+        const canPush = info.permissions ? info.permissions.push !== false : true;
+
+        if (box) {
+
+          box.textContent = `[CONNECTED] Verified ${info.full_name} (${info.private ? 'Private' : 'Public'}) • Default branch: ${info.default_branch}${canPush ? ' • Read/Write OK' : ' • Read-Only Token!'}`;
+
+        }
+
+        showToast(`Connected to ${info.full_name}!`, 'success');
+
+      } catch (err) {
+
+        if (box) box.textContent = `[ERROR] Connection failed: ${err.message}. Verify Repo Name & Token Contents (Read/Write) permission.`;
+
+        showToast(`Connection failed: ${err.message}`, 'error');
+
+      }
+
+    }
+
+
+
+    async function fetchRemoteFileSha() {
+
+      const api = getGitHubApiBase();
+
+      const res = await fetch(`${api.contentsUrl}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`, {
+
+        headers: getGitHubHeaders(false),
+
+        cache: 'no-store'
+
+      });
+
+      if (res.status === 404) return null;
+
+      if (!res.ok) {
+
+        const err = await res.json().catch(() => ({}));
+
+        throw new Error(err.message || `HTTP ${res.status}`);
+
+      }
+
+      const meta = await res.json();
+
+      return meta.sha || null;
+
+    }
+
+
+
+    async function pushToGitHub(silent = false, isRetry = false) {
+
+      const box = document.getElementById('sync-status-box');
+
+      if (!isGitHubConfigured()) {
+
+        if (!silent) showToast('Save your GitHub Repo & Token first.', 'error');
+
+        return;
+
+      }
+
+      if (!navigator.onLine) {
+
+        offlinePendingPush = true;
+
+        updateSyncPillUI();
+
+        setAutoSyncStatusMsg('Offline — queued for auto-commit when back online.');
+
+        if (!silent) showToast('Offline — will retry when reconnected.', 'error');
+
+        return;
+
+      }
+
+
+
+      if (box) box.textContent = `[PUSHING] Committing ALL MedOS tabs to ${ghConfig.owner}/${ghConfig.repo}/${ghConfig.path}...`;
+
+      if (silent) setAutoSyncStatusMsg('Auto-committing to GitHub...');
+
+
+
+      try {
+
+        const sha = await fetchRemoteFileSha();
+
+        const snapshot = buildCloudSnapshot();
+
+        const jsonStr = JSON.stringify(snapshot, null, 2);
+
+        const api = getGitHubApiBase();
+
+
+
+        const putBody = {
+
+          message: `MedOS sync (${formatTimestamp()}) — ${snapshot.stats.subjects} sub, ${snapshot.stats.transes} tr, ${snapshot.stats.learnings} lr, ${snapshot.stats.deadlines} dl`,
+
+          content: utf8ToBase64(jsonStr),
+
+          branch: ghConfig.branch
+
+        };
+
+        if (sha) putBody.sha = sha;
+
+
+
+        const res = await fetch(api.contentsUrl, {
+
+          method: 'PUT',
+
+          headers: getGitHubHeaders(true),
+
+          body: JSON.stringify(putBody)
+
+        });
+
+
+
+        // Auto-retry once on 409 SHA conflict if another device pushed seconds earlier
+
+        if (res.status === 409 && !isRetry) {
+
+          return pushToGitHub(silent, true);
+
+        }
+
+
+
+        if (!res.ok) {
+
+          const err = await res.json().catch(() => ({}));
+
+          throw new Error(err.message || `HTTP ${res.status}`);
+
+        }
+
+
+
+        const result = await res.json();
+
+        ghLastSha = result?.content?.sha || sha || '';
+
+        hasUnsyncedChanges = false;
+
+        offlinePendingPush = false;
+
+        updateSyncPillUI();
+
+
+
+        const s = snapshot.stats;
+
+        const summary = `Subjects:${s.subjects} · Modules:${s.modules} · Transes:${s.transes} · Learnings:${s.learnings} · Grades:${s.grades} · Calibrations:${s.calibrations} · Procs:${s.procedures} · Attendance:${s.attendance} · Makeups:${s.makeups} · Deadlines:${s.deadlines}`;
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (box) box.textContent = `[COMMITTED] ${summary} (${formatTimestamp()})`;
+
+        setAutoSyncStatusMsg(`Auto-committed all tabs to GitHub at ${nowTime}`);
+
+        if (!silent) showToast('ALL MedOS tabs committed to GitHub!', 'success');
+
+      } catch (err) {
+
+        offlinePendingPush = true;
+
+        updateSyncPillUI();
+
+        if (box) box.textContent = `[ERROR] Push failed: ${err.message}`;
+
+        setAutoSyncStatusMsg(`Auto-sync paused (${err.message}).`);
+
+        if (!silent) showToast(`GitHub push failed: ${err.message}`, 'error');
+
+      }
+
+    }
+
+
+
+    async function pullFromGitHub(silent = false) {
+
+      const box = document.getElementById('sync-status-box');
+
+      if (!isGitHubConfigured()) {
+
+        if (!silent) showToast('Save your GitHub Repo & Token first.', 'error');
+
+        return;
+
+      }
+
+      if (box) box.textContent = `[PULLING] Reading ${ghConfig.path} from ${ghConfig.owner}/${ghConfig.repo}...`;
+
+
+
+      try {
+
+        const api = getGitHubApiBase();
+
+        const res = await fetch(`${api.contentsUrl}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`, {
+
+          headers: getGitHubHeaders(false),
+
+          cache: 'no-store'
+
+        });
+
+
+
+        if (res.status === 404) {
+
+          if (box) box.textContent = `[NEW REPO] ${ghConfig.path} does not exist yet in ${ghConfig.owner}/${ghConfig.repo}. Tap "Push ALL to GitHub" to create it.`;
+
+          if (!silent) showToast('No data file in repo yet — tap Push ALL to initialize it.', 'info');
+
+          return;
+
+        }
+
+        if (!res.ok) {
+
+          const err = await res.json().catch(() => ({}));
+
+          throw new Error(err.message || `HTTP ${res.status}`);
+
+        }
+
+
+
+        const fileObj = await res.json();
+
+        let rawBase64 = fileObj.content || '';
+
+
+
+        // GitHub Contents API omits content for files > 1 MB; cleanly fall back to Git Blobs API
+
+        if (!rawBase64 && fileObj.sha) {
+
+          const blobRes = await fetch(api.blobUrl(fileObj.sha), {
+
+            headers: getGitHubHeaders(false),
+
+            cache: 'no-store'
+
+          });
+
+          if (!blobRes.ok) throw new Error(`Blob fetch HTTP ${blobRes.status}`);
+
+          const blobJson = await blobRes.json();
+
+          rawBase64 = blobJson.content || '';
+
+        }
+
+
+
+        if (!rawBase64) throw new Error('Empty file content in repository');
+
+        const parsed = JSON.parse(base64ToUtf8(rawBase64));
+
+        const incoming = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+
+        if (!incoming || typeof incoming !== 'object') throw new Error('Unrecognized MedOS JSON format');
+
+
+
+        const keepWard = state.wardPatients || [];
+
+        const keepPrivacy = state.privacyMode;
+
+        state = Object.assign(getDefaultState(), incoming);
+
+        state.wardPatients = keepWard;
+
+        state.privacyMode = keepPrivacy;
+
+
+
+        // Normalize deadlines & selections safely
+
+        state.deadlines = (state.deadlines || []).map(d => ({
+
+          ...d,
+
+          status: d.status || (d.done ? 'Done' : 'To Do'),
+
+          done: d.status ? d.status === 'Done' : Boolean(d.done),
+
+          description: d.description || '',
+
+          time: d.time || '',
+
+          subject: d.subject || '',
+
+          link: d.link || ''
+
+        }));
+
+
+
+        if (!getSelectedModuleContext()) {
+
+          const first = getAllModules().find(m => !m.mod.archived) || getAllModules()[0];
+
+          selectedSubjectId = first ? first.sub.id : (state.studySubjects[0]?.id || '');
+
+          selectedModuleId  = first ? first.mod.id : '';
+
+        }
+
+        if (!state.rotations.some(r => r.id === state.activeRotationId)) {
+
+          state.activeRotationId = state.rotations[0]?.id || '';
+
+        }
+
+
+
+        ghLastSha = fileObj.sha || '';
+
+        hasUnsyncedChanges = false;
+
+        offlinePendingPush = false;
+
+        saveState(false);
+
+        renderAll();
+
+
+
+        const snap = buildCloudSnapshot().stats;
+
+        if (box) {
+
+          box.textContent = `[PULLED] Subjects:${snap.subjects} · Modules:${snap.modules} · Transes:${snap.transes} · Learnings:${snap.learnings} · Grades:${snap.grades} · Procs:${snap.procedures} · Deadlines:${snap.deadlines} (${formatTimestamp()})`;
+
+        }
+
+        if (!silent) showToast('Pulled ALL MedOS data from GitHub!', 'success');
+
+      } catch (err) {
+
+        if (box) box.textContent = `[ERROR] Pull failed: ${err.message}. Local data preserved.`;
+
+        if (!silent) showToast(`GitHub pull failed: ${err.message}`, 'error');
+
+      }
+
+    }
+
+
 
     function isAutoSyncEnabled() {
 
@@ -11462,9 +11803,9 @@
 
       updateSyncPillUI();
 
-      showToast(next ? 'Smart Auto-Sync ON (auto-pushes 4s after edits).' : 'Smart Auto-Sync OFF (manual push).', 'info');
+      showToast(next ? 'Smart Auto-Sync ON (auto-commits to GitHub 4s after edits).' : 'Smart Auto-Sync OFF (manual push).', 'info');
 
-      if (next && hasUnsyncedChanges && state.gasUrl) scheduleAutoSyncPush();
+      if (next && hasUnsyncedChanges && isGitHubConfigured()) scheduleAutoSyncPush();
 
     }
 
@@ -11508,13 +11849,13 @@
 
     function scheduleAutoSyncPush() {
 
-      if (!isAutoSyncEnabled() || !state?.gasUrl) return;
+      if (!isAutoSyncEnabled() || !isGitHubConfigured()) return;
 
       if (autoSyncTimer) clearTimeout(autoSyncTimer);
 
-      setAutoSyncStatusMsg('Edits queued — auto-syncing in 4s...');
+      setAutoSyncStatusMsg('Edits queued — auto-committing to GitHub in 4s...');
 
-      autoSyncTimer = setTimeout(() => pushToSheets(true), 4000);
+      autoSyncTimer = setTimeout(() => pushToGitHub(true), 4000);
 
     }
 
@@ -11526,7 +11867,7 @@
 
       if (!pill) return;
 
-      if (!state?.gasUrl) {
+      if (!isGitHubConfigured()) {
 
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Ready`;
 
@@ -11546,13 +11887,13 @@
 
       } else if (isAutoSyncEnabled()) {
 
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Auto-Sync ON`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> GitHub Auto`;
 
         pill.className = 'text-emerald-400 flex items-center gap-1.5';
 
       } else {
 
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Sheets Synced`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> GitHub Synced`;
 
         pill.className = 'text-cyan-400 flex items-center gap-1.5';
 
@@ -11564,9 +11905,17 @@
 
     function renderSyncTab() {
 
-      const inp = document.getElementById('gas-url-input');
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
 
-      if (inp) inp.value = state.gasUrl || '';
+      setVal('gh-owner-input',  ghConfig.owner  || '');
+
+      setVal('gh-repo-input',   ghConfig.repo   || '');
+
+      setVal('gh-branch-input', ghConfig.branch || 'main');
+
+      setVal('gh-path-input',   ghConfig.path   || 'medos-data.json');
+
+      setVal('gh-token-input',  ghConfig.token  || '');
 
       updateAutoSyncUI();
 
@@ -11576,645 +11925,7 @@
 
 
 
-    function saveGasUrl() {
-
-      const url = document.getElementById('gas-url-input').value.trim();
-
-      state.gasUrl = url;
-
-      try {
-
-        if (url) localStorage.setItem(GAS_URL_PERSIST_KEY, url);
-
-        else localStorage.removeItem(GAS_URL_PERSIST_KEY);
-
-      } catch (e) {}
-
-      saveState(false);
-
-      renderSyncTab();
-
-      document.getElementById('sync-status-box').textContent = url
-
-        ? `[SAVED] Linked Google Sheets URL (${formatTimestamp()}).`
-
-        : '[LOCAL] Cleared Google Sheets URL.';
-
-      showToast(url ? 'Google Sheets URL saved permanently!' : 'Cleared Sheets URL.', 'success');
-
-    }
-
-
-
-    function copyMobileLink() {
-
-      if (!state.gasUrl) { showToast('Save your Apps Script /exec URL first.', 'error'); return; }
-
-      const base = window.location.origin + window.location.pathname;
-
-      copyText(`${base}?gasUrl=${encodeURIComponent(state.gasUrl)}`);
-
-      showToast('Copied Mobile Link! Open on iPad/phone to auto-link & pull.', 'success');
-
-    }
-
-
-
-    function buildSyncPayload() {
-
-      // 1. Readable Sheets Tabs (for Daily Email Briefing & direct spreadsheet browsing)
-
-      const StudySubjects = [];
-
-      const Transes = [];
-
-      (state.studySubjects || []).forEach(sub => {
-
-        if (!(sub.modules || []).length) {
-
-          StudySubjects.push({ subId: sub.id, subject: sub.name, modId: '', module: '', examDate: '', archived: false });
-
-        } else {
-
-          sub.modules.forEach(mod => {
-
-            StudySubjects.push({ subId: sub.id, subject: sub.name, modId: mod.id, module: mod.name, examDate: mod.examDate || '', archived: Boolean(mod.archived) });
-
-            (mod.transes || []).forEach(t => {
-
-              Transes.push({
-
-                id: t.id, subId: sub.id, modId: mod.id, subject: sub.name, module: mod.name,
-
-                title: t.title, examTag: t.examTag || 'General', yield: t.yield || 'Medium',
-
-                confidence: t.confidence || 'Red', pct: getTransPct(t), lastReviewed: t.lastReviewed || '',
-
-                checklist: JSON.stringify(t.checklist || []), links: JSON.stringify(t.links || []), notes: JSON.stringify(t.notes || [])
-
-              });
-
-            });
-
-          });
-
-        }
-
-      });
-
-
-
-      const Grades = [];
-
-      (state.gradeSubjects || []).forEach(g => {
-
-        if (!(g.components || []).length) {
-
-          Grades.push({ subId: g.id, subject: g.name, compId: '', label: '', score: '', weight: '' });
-
-        } else {
-
-          g.components.forEach(c => {
-
-            Grades.push({ subId: g.id, subject: g.name, compId: c.id, label: c.label, score: c.score, weight: c.weight });
-
-          });
-
-        }
-
-      });
-
-
-
-      const Clerkship = (state.procedures || []).map(p => ({ id: p.id, name: p.name, count: p.count || 0, target: p.target || 5 }));
-
-
-
-      // 2. Lossless Chunked Full-State Snapshot (excludes local-only wardPatients & gasUrl)
-
-      const snapshotObj = {
-
-        v: 2,
-
-        savedAt: new Date().toISOString(),
-
-        shiftStatus: state.shiftStatus || 'PRE',
-
-        weeklyDutyHours: Number(state.weeklyDutyHours || 0),
-
-        activeRotationId: state.activeRotationId || '',
-
-        passingThreshold: Number(state.passingThreshold || 80),
-
-        dutyAnchorDate: state.dutyAnchorDate || '',
-
-        studySubjects: state.studySubjects || [],
-
-        learnings: state.learnings || [],
-
-        gradeSubjects: state.gradeSubjects || [],
-
-        examCalibrations: state.examCalibrations || [],
-
-        rotations: state.rotations || [],
-
-        procedures: state.procedures || [],
-
-        attendanceRecords: state.attendanceRecords || [],
-
-        makeupDuties: state.makeupDuties || [],
-
-        deadlines: state.deadlines || [],
-
-        heatmap: state.heatmap || {}
-
-      };
-
-
-
-      const snapJson = JSON.stringify(snapshotObj);
-
-      const CHUNK_SIZE = 40000; // Safely under Google Sheets' 50,000 chars/cell limit
-
-      const chunkCount = Math.ceil(snapJson.length / CHUNK_SIZE);
-
-      const Meta = [
-
-        { key: 'schemaVersion', value: 'medos-v2' },
-
-        { key: 'fullStateChunks', value: String(chunkCount) },
-
-        { key: 'shiftStatus', value: state.shiftStatus || 'PRE' },
-
-        { key: 'weeklyDutyHours', value: String(state.weeklyDutyHours || 0) },
-
-        { key: 'passingThreshold', value: String(state.passingThreshold || 80) },
-
-        { key: 'dutyAnchorDate', value: state.dutyAnchorDate || '' }
-
-      ];
-
-      for (let i = 0; i < chunkCount; i++) {
-
-        Meta.push({ key: `fullState_${i}`, value: snapJson.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE) });
-
-      }
-
-
-
-      return { StudySubjects, Transes, Learnings: state.learnings || [], Grades, Clerkship, Deadlines: state.deadlines || [], Meta };
-
-    }
-
-
-
-    async function pushToSheets(silent = false) {
-
-      const box = document.getElementById('sync-status-box');
-
-      if (!state.gasUrl) {
-
-        if (!silent) showToast('Save your Apps Script /exec URL first.', 'error');
-
-        return;
-
-      }
-
-      if (!navigator.onLine) {
-
-        offlinePendingPush = true;
-
-        updateSyncPillUI();
-
-        setAutoSyncStatusMsg('Offline — queued for auto-sync when reconnected.');
-
-        if (!silent) showToast('Offline — will retry when reconnected.', 'error');
-
-        return;
-
-      }
-
-
-
-      if (box) box.textContent = '[SYNCING] Pushing ALL tabs + lossless snapshot to Google Sheets...';
-
-      if (silent) setAutoSyncStatusMsg('Auto-syncing to Google Sheets...');
-
-
-
-      try {
-
-        const payload = buildSyncPayload();
-
-        // Use text/plain so Apps Script receives a CORS-simple POST and returns readable JSON
-
-        const res = await fetch(state.gasUrl, {
-
-          method: 'POST',
-
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-
-          body: JSON.stringify(payload)
-
-        });
-
-
-
-        let json = null;
-
-        try { json = await res.json(); } catch (e) {}
-
-
-
-        if (json && json.status === 'error') {
-
-          throw new Error(json.message || 'Apps Script rejected write');
-
-        }
-
-
-
-        hasUnsyncedChanges = false;
-
-        offlinePendingPush = false;
-
-        updateSyncPillUI();
-
-
-
-        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-        if (json && json.version === 'medos-v2' && json.counts) {
-
-          const c = json.counts;
-
-          const summary = `Subjects:${c.StudySubjects || 0}, Transes:${c.Transes || 0}, Learnings:${c.Learnings || 0}, Grades:${c.Grades || 0}, Procs:${c.Clerkship || 0}, Deadlines:${c.Deadlines || 0}`;
-
-          if (box) box.textContent = `[SYNCED v2] ${summary} (${formatTimestamp()})`;
-
-          setAutoSyncStatusMsg(`Auto-synced all tabs cleanly at ${nowTime}`);
-
-          if (!silent) showToast('All tabs pushed & verified in Google Sheets!', 'success');
-
-        } else {
-
-          if (box) box.textContent = `[WARN] Request sent (${formatTimestamp()}), but your Apps Script looks outdated. Re-copy Code.gs & deploy a NEW VERSION so all tabs sync!`;
-
-          setAutoSyncStatusMsg('Warning: Redeploy Code.gs v2 as a New Version.');
-
-          if (!silent) showToast('Push sent, but redeploy Code.gs v2 (New Version) for full sync!', 'error');
-
-        }
-
-      } catch (err) {
-
-        offlinePendingPush = true;
-
-        updateSyncPillUI();
-
-        if (box) box.textContent = `[ERROR] Push failed: ${err.message}. Check Web App access (Anyone) and redeploy Code.gs v2.`;
-
-        setAutoSyncStatusMsg(`Sync paused (${err.message}).`);
-
-        if (!silent) showToast(`Push failed: ${err.message}`, 'error');
-
-      }
-
-    }
-
-
-
-    async function pullFromSheets(silent = false) {
-
-      const box = document.getElementById('sync-status-box');
-
-      if (!state.gasUrl) {
-
-        if (!silent) showToast('Save your Apps Script /exec URL first.', 'error');
-
-        return;
-
-      }
-
-      if (box) box.textContent = '[PULLING] Fetching latest state from Google Sheets...';
-
-      try {
-
-        const sep = state.gasUrl.includes('?') ? '&' : '?';
-
-        const res = await fetch(`${state.gasUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const json = await res.json();
-
-        if (json.status === 'error') throw new Error(json.message || 'Apps Script error');
-
-        if (json.status !== 'ok' || !json.data) throw new Error('Unexpected response format');
-
-
-
-        const d = json.data;
-
-        let restoredFromSnapshot = false;
-
-
-
-        // 1. Prefer Lossless Chunked Full-State Snapshot (syncs EVERY tab & deletion identically)
-
-        if (Array.isArray(d.Meta) && d.Meta.length) {
-
-          const metaMap = {};
-
-          d.Meta.forEach(m => { if (m && m.key) metaMap[String(m.key)] = String(m.value ?? ''); });
-
-          const chunkCount = parseInt(metaMap.fullStateChunks || '0', 10);
-
-          if (chunkCount > 0) {
-
-            let combined = '';
-
-            for (let i = 0; i < chunkCount; i++) combined += (metaMap[`fullState_${i}`] || '');
-
-            if (combined) {
-
-              const snap = JSON.parse(combined);
-
-              if (snap && typeof snap === 'object') {
-
-                const keepLocalWard = state.wardPatients || [];
-
-                const keepGasUrl = state.gasUrl;
-
-                const keepPrivacy = state.privacyMode;
-
-                Object.assign(state, snap);
-
-                state.wardPatients = keepLocalWard;
-
-                state.gasUrl = keepGasUrl;
-
-                state.privacyMode = keepPrivacy;
-
-                restoredFromSnapshot = true;
-
-              }
-
-            }
-
-          }
-
-        }
-
-
-
-        // 2. Fallback: Reconstruct from individual sheet tabs if Meta snapshot isn't present yet
-
-        if (!restoredFromSnapshot) {
-
-          if (Array.isArray(d.StudySubjects)) {
-
-            const subMap = new Map();
-
-            d.StudySubjects.forEach(r => {
-
-              if (!r.subject) return;
-
-              const sId = r.subId || ('ss-' + r.subject);
-
-              if (!subMap.has(sId)) subMap.set(sId, { id: sId, name: String(r.subject), modules: [] });
-
-              if (r.module) {
-
-                subMap.get(sId).modules.push({
-
-                  id: r.modId || ('mod-' + r.module),
-
-                  name: String(r.module),
-
-                  examDate: r.examDate ? String(r.examDate).slice(0, 10) : '',
-
-                  archived: String(r.archived) === 'true',
-
-                  transes: []
-
-                });
-
-              }
-
-            });
-
-            if (Array.isArray(d.Transes)) {
-
-              d.Transes.forEach(t => {
-
-                const sub = Array.from(subMap.values()).find(s => s.id === t.subId || s.name === t.subject);
-
-                const mod = sub?.modules?.find(m => m.id === t.modId || m.name === t.module);
-
-                if (!mod || !t.title) return;
-
-                let checklist = [], links = [], notes = [];
-
-                try { checklist = typeof t.checklist === 'string' ? JSON.parse(t.checklist) : (t.checklist || []); } catch (e) {}
-
-                try { links     = typeof t.links === 'string' ? JSON.parse(t.links) : (t.links || []); } catch (e) {}
-
-                try { notes     = typeof t.notes === 'string' ? JSON.parse(t.notes) : (t.notes || []); } catch (e) {}
-
-                mod.transes.push({
-
-                  id: t.id || ('tr-' + Math.random().toString(36).slice(2, 8)),
-
-                  title: String(t.title),
-
-                  examTag: t.examTag || 'General',
-
-                  yield: t.yield || 'Medium',
-
-                  confidence: t.confidence || 'Red',
-
-                  lastReviewed: t.lastReviewed ? String(t.lastReviewed).slice(0, 10) : '',
-
-                  checklist: checklist.length ? checklist : DEFAULT_CHECKLIST_STEPS.map((label, i) => ({ id: 'c' + i, label, done: false })),
-
-                  links, notes
-
-                });
-
-              });
-
-            }
-
-            if (subMap.size) state.studySubjects = Array.from(subMap.values());
-
-          }
-
-
-
-          if (Array.isArray(d.Learnings)) {
-
-            state.learnings = d.Learnings.map(l => {
-
-              let fu = [], tref = null;
-
-              try { fu = typeof l.followUps === 'string' ? JSON.parse(l.followUps) : (l.followUps || []); } catch (e) {}
-
-              try { tref = typeof l.transRef === 'string' && l.transRef ? JSON.parse(l.transRef) : (l.transRef || null); } catch (e) {}
-
-              return {
-
-                id: l.id || ('lr-' + Math.random().toString(36).slice(2, 8)),
-
-                timestamp: String(l.timestamp || ''),
-
-                subject: String(l.subject || 'General'),
-
-                tag: String(l.tag || 'Pearl'),
-
-                errorType: String(l.errorType || ''),
-
-                body: String(l.body || ''),
-
-                pinned: String(l.pinned) === 'true' || l.pinned === true,
-
-                resolved: String(l.resolved) === 'true' || l.resolved === true,
-
-                followUps: Array.isArray(fu) ? fu : [],
-
-                breadcrumb: String(l.breadcrumb || ''),
-
-                transRef: tref
-
-              };
-
-            });
-
-          }
-
-
-
-          if (Array.isArray(d.Grades)) {
-
-            const gMap = new Map();
-
-            d.Grades.forEach(r => {
-
-              if (!r.subject) return;
-
-              const gId = r.subId || ('gs-' + r.subject);
-
-              if (!gMap.has(gId)) gMap.set(gId, { id: gId, name: String(r.subject), components: [] });
-
-              if (r.label !== '' && r.label !== undefined) {
-
-                gMap.get(gId).components.push({ id: r.compId || ('gc-' + Math.random().toString(36).slice(2, 7)), label: String(r.label), score: Number(r.score || 0), weight: Number(r.weight || 0) });
-
-              }
-
-            });
-
-            if (gMap.size) state.gradeSubjects = Array.from(gMap.values());
-
-          }
-
-
-
-          if (Array.isArray(d.Clerkship)) {
-
-            state.procedures = d.Clerkship.filter(p => p.name).map(p => ({ id: p.id || ('p-' + Math.random().toString(36).slice(2, 7)), name: String(p.name), count: Number(p.count || 0), target: Number(p.target || 5) }));
-
-          }
-
-
-
-          if (Array.isArray(d.Deadlines)) {
-
-            state.deadlines = d.Deadlines.map(dl => ({
-
-              ...dl,
-
-              id: dl.id || ('dl-' + Math.random().toString(36).slice(2, 7)),
-
-              date: dl.date ? String(dl.date).slice(0, 10) : '',
-
-              time: dl.time ? String(dl.time) : '',
-
-              subject: dl.subject || '',
-
-              description: dl.description || '',
-
-              link: dl.link || '',
-
-              status: dl.status || (String(dl.done) === 'true' ? 'Done' : 'To Do'),
-
-              done: dl.status ? dl.status === 'Done' : String(dl.done) === 'true'
-
-            }));
-
-          }
-
-        }
-
-
-
-        // Reselect first active module if current selection no longer exists
-
-        if (!getSelectedModuleContext()) {
-
-          const first = getAllModules().find(m => !m.mod.archived) || getAllModules()[0];
-
-          selectedSubjectId = first ? first.sub.id : (state.studySubjects[0]?.id || '');
-
-          selectedModuleId  = first ? first.mod.id : '';
-
-        }
-
-        if (!state.rotations.some(r => r.id === state.activeRotationId)) {
-
-          state.activeRotationId = state.rotations[0]?.id || '';
-
-        }
-
-
-
-        hasUnsyncedChanges = false;
-
-        offlinePendingPush = false;
-
-        saveState(false);
-
-        renderAll();
-
-
-
-        const modeLbl = restoredFromSnapshot ? 'Full v2 Snapshot' : 'Legacy Tab Sync';
-
-        if (box) box.textContent = `[SYNCED] Pulled via ${modeLbl} (${state.studySubjects.length} subjects, ${state.learnings.length} learnings, ${state.deadlines.length} deadlines) at ${formatTimestamp()}.`;
-
-        if (!silent) showToast(`Pulled all data from Google Sheets (${modeLbl})!`, 'success');
-
-      } catch (err) {
-
-        if (box) box.textContent = `[ERROR] Pull failed: ${err.message}. Local data preserved.`;
-
-        if (!silent) showToast(`Pull failed: ${err.message}`, 'error');
-
-      }
-
-    }
-
-
-
-    function copyGasCode() {
-
-      copyText(GAS_CODE_TEMPLATE);
-
-      showToast('Copied Code.gs v2 to clipboard! Paste & Deploy as a NEW VERSION.', 'success');
-
-    }
-
-
+    /* Daily Action Plan Briefing Modal */
 
     function openEmailDigest() {
 
@@ -12364,7 +12075,7 @@
 
     function exportJsonBackup() {
 
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(buildCloudSnapshot(), null, 2)], { type: 'application/json' });
 
       const url = URL.createObjectURL(blob);
 
@@ -12392,13 +12103,15 @@
 
           const parsed = JSON.parse(ev.target.result);
 
-          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          const incoming = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
 
-          const keepUrl = state.gasUrl;
+          if (!incoming || typeof incoming !== 'object') throw new Error('Invalid JSON');
 
-          state = Object.assign(getDefaultState(), parsed);
+          const keepWard = state.wardPatients || [];
 
-          if (!state.gasUrl && keepUrl) state.gasUrl = keepUrl;
+          state = Object.assign(getDefaultState(), incoming);
+
+          state.wardPatients = incoming.wardPatients || keepWard;
 
           saveState();
 
@@ -12442,11 +12155,7 @@
 
       btn.textContent = 'Clear All Data';
 
-      const keepUrl = state.gasUrl;
-
       state = getDefaultState();
-
-      state.gasUrl = keepUrl;
 
       selectedSubjectId = '';
 
@@ -12458,7 +12167,7 @@
 
       renderAll();
 
-      showToast('All local data cleared. Google Sheets link preserved.', 'info');
+      showToast('All local data cleared. GitHub repo config preserved.', 'info');
 
     }
 
@@ -13278,7 +12987,9 @@
 
         { label: 'Open Focus Timer',        sub: 'Pomodoro heatmap auto-logger',         icon: 'fa-stopwatch text-cyan-400',          fn: () => openModal('focusTimerModal') },
 
-        { label: 'Push to Google Sheets',   sub: 'Sync all tabs to cloud now',           icon: 'fa-cloud-arrow-up text-emerald-400',  fn: () => { switchTab('sync'); pushToSheets(false); } }
+        { label: 'Push ALL to GitHub',      sub: 'Commit full state to repository now',  icon: 'fa-cloud-arrow-up text-emerald-400',  fn: () => { switchTab('sync'); pushToGitHub(false); } },
+
+        { label: 'Pull ALL from GitHub',    sub: 'Fetch latest data from repository',    icon: 'fa-cloud-arrow-down text-cyan-400',   fn: () => { switchTab('sync'); pullFromGitHub(false); } }
 
       ];
 
@@ -13334,7 +13045,7 @@
 
 
 
-    /* Global Keyboard Shortcuts & Online/Visibility Sync Listeners */
+    /* Global Keyboard Shortcuts & Online/Visibility Auto-Sync Listeners */
 
     document.addEventListener('keydown', e => {
 
@@ -13376,11 +13087,11 @@
 
     window.addEventListener('online', () => {
 
-      if (offlinePendingPush && isAutoSyncEnabled() && state?.gasUrl) {
+      if (offlinePendingPush && isAutoSyncEnabled() && isGitHubConfigured()) {
 
-        showToast('Back online — syncing queued MedOS edits...', 'info');
+        showToast('Back online — committing queued MedOS edits to GitHub...', 'info');
 
-        pushToSheets(true);
+        pushToGitHub(true);
 
       }
 
@@ -13394,9 +13105,9 @@
 
         lastHiddenAt = Date.now();
 
-      } else if (Date.now() - lastHiddenAt > 120000 && isAutoSyncEnabled() && state?.gasUrl && !hasUnsyncedChanges) {
+      } else if (Date.now() - lastHiddenAt > 120000 && isAutoSyncEnabled() && isGitHubConfigured() && !hasUnsyncedChanges) {
 
-        pullFromSheets(true);
+        pullFromGitHub(true);
 
       }
 
@@ -13438,9 +13149,19 @@
 
       loadState();
 
-      const gasDisplay = document.getElementById('gas-code-display');
 
-      if (gasDisplay) gasDisplay.textContent = GAS_CODE_TEMPLATE;
+
+      // Update Sidebar Sync Nav Label cleanly to GitHub Sync & PDF
+
+      const navSyncSpan = document.querySelector('#nav-sync span');
+
+      if (navSyncSpan) navSyncSpan.textContent = 'GitHub Sync & PDF';
+
+      const navSyncIcon = document.querySelector('#nav-sync i');
+
+      if (navSyncIcon) navSyncIcon.className = 'fa-brands fa-github w-4 text-center text-zinc-200';
+
+
 
       document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-US', {
 
@@ -13460,9 +13181,9 @@
 
 
 
-      // Auto-pull latest data on load if linked to Google Sheets
+      // Auto-pull latest data on load if linked to a GitHub repository
 
-      if (state.gasUrl) pullFromSheets(true);
+      if (isGitHubConfigured()) pullFromGitHub(true);
 
     });
 
@@ -13472,4 +13193,4 @@
 
 </html>
 
-<!-- ======================= END PHASE 8 OF 8 (COMPLETE) ======================= -->
+<!-- ==================== END GITHUB SYNC PHASE 3 OF 3 (COMPLETE) ==================== -->
